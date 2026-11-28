@@ -159,10 +159,42 @@
             width: 100%;
             overflow-x: hidden;
             box-sizing: border-box;
+            padding-bottom: 76px;
         }
 
         *, *:before, *:after {
             box-sizing: inherit;
+        }
+
+        /* Frosted Glass CTA Buttons with Glow */
+        .glass-cta {
+            background: rgba(56, 189, 248, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(125, 211, 252, 0.65);
+            box-shadow: 0 10px 28px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .glass-cta:hover {
+            background: rgba(56, 189, 248, 0.36);
+            border-color: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.65), 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .glass-cta-secondary {
+            background: rgba(11, 17, 20, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 111, 97, 0.65);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .glass-cta-secondary:hover {
+            background: rgba(255, 111, 97, 0.25);
+            border-color: rgba(125, 211, 252, 0.85);
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(255, 111, 97, 0.5), 0 0 18px rgba(56, 189, 248, 0.35);
         }
 
         /* Menu Card Watermark Background */
@@ -208,7 +240,7 @@
         }
         .floating-add-tag {
             position: fixed;
-            bottom: 28px;
+            bottom: 84px;
             left: 50%;
             z-index: 60;
             pointer-events: none;
@@ -248,28 +280,30 @@
         </div>
     </div>
 
-    <!-- Transparent Navigation Bar (Hamburger & Cart updated to include Light Blue) -->
-    <nav class="fixed top-[36px] sm:top-[40px] left-0 right-0 w-full bg-transparent z-40 px-3 sm:px-6 py-4 flex justify-between items-center max-w-7xl mx-auto">
-        <!-- Left: Hamburger Menu Button (Green, Sky Blue, Yellow, Red Theme) -->
-        <div class="flex items-center">
-            <button onclick="toggleMobileMenu()" class="text-sky-400 text-2xl sm:text-3xl focus:outline-none p-2 bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 backdrop-blur-md rounded-xl border border-sky-300/40 shadow-lg hover:opacity-90 transition">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-        </div>
+    <!-- Header Section: Logo, Cart Button & Hamburger Button Pinned in Place -->
+    <header class="fixed top-[36px] sm:top-[40px] left-0 right-0 w-full z-40 pointer-events-none">
+        <nav class="w-full bg-transparent px-3 sm:px-6 py-4 flex justify-between items-center max-w-7xl mx-auto">
+            <!-- Left: Hamburger Menu Button (Green, Sky Blue, Yellow, Red Theme) -->
+            <div class="flex items-center pointer-events-auto">
+                <button onclick="toggleMobileMenu()" class="text-sky-400 text-2xl sm:text-3xl focus:outline-none p-2 bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 backdrop-blur-md rounded-xl border border-sky-300/40 shadow-lg hover:opacity-90 transition">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
 
-        <!-- Center: Logo -->
-        <div class="flex items-center">
-            <a href="#home" onclick="jumpToSection(event, 'home')"><img src="logo.png" alt="Island Vibe Seafood Logo" class="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full border border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.5)]"></a>
-        </div>
+            <!-- Center: Logo -->
+            <div class="flex items-center pointer-events-auto">
+                <a href="#home" onclick="jumpToSection(event, 'home')"><img src="logo.png" alt="Island Vibe Seafood Logo" class="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full border border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.5)]"></a>
+            </div>
 
-        <!-- Right: Cart Button (Green, Sky Blue, Yellow, Red Theme) -->
-        <div class="flex items-center">
-            <button onclick="toggleCartDrawer()" class="relative bg-gradient-to-r from-green-600 via-yellow-500 via-sky-400 to-red-600 text-sky-400 px-3.5 py-2 sm:px-4 rounded-full font-extrabold hover:opacity-90 transition flex items-center space-x-2 shadow-lg shadow-sky-500/20 text-sm sm:text-base">
-                <i class="fa-solid fa-utensils"></i>
-                <span id="cart-count">0</span>
-            </button>
-        </div>
-    </nav>
+            <!-- Right: Cart Button (Green, Sky Blue, Yellow, Red Theme) -->
+            <div class="flex items-center pointer-events-auto">
+                <button onclick="toggleCartDrawer()" class="relative bg-gradient-to-r from-green-600 via-yellow-500 via-sky-400 to-red-600 text-sky-400 px-3.5 py-2 sm:px-4 rounded-full font-extrabold hover:opacity-90 transition flex items-center space-x-2 shadow-lg shadow-sky-500/20 text-sm sm:text-base">
+                    <i class="fa-solid fa-utensils"></i>
+                    <span id="cart-count">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
  
     <!-- Slide-out Hamburger Menu Drawer -->
     <div id="mobile-menu" class="fixed inset-y-0 left-0 w-80 max-w-[85vw] bg-islandDark/95 backdrop-blur-xl border-r border-sky-500/30 z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col p-6 overflow-y-auto">
@@ -299,22 +333,22 @@
     <!-- Hero Section with Video Background & 3D Flipping Logo -->
     <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden py-20 px-4 sm:px-6 w-full">
         <!-- Hero Background Video -->
-        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover z-0 opacity-75">
+        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover z-0 opacity-80">
             <source src="video1.mp4" type="video/mp4">
             Your browser does not support the video tag.
         </video>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/45 to-islandDark/90 z-10"></div>
+        <!-- Dark, Semi-Transparent Gradient Overlay for Readability -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-islandDark/95 z-10"></div>
 
         <div class="relative z-20 text-center max-w-3xl mx-auto flex flex-col items-center w-full">
             <div class="perspective-container mb-6 sm:mb-8">
                 <img src="logo.png" alt="Island Vibz Logo 3D" class="flip-logo w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-contain drop-shadow-[0_20px_40px_rgba(56,189,248,0.7)]">
             </div>
-            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-4 leading-tight">Welcome to <span class="text-sky-400">Island Vibz Seafood</span></h1>
-            <p class="text-base sm:text-lg md:text-xl text-islandSand/90 mb-8 max-w-xl px-2">Experience authentic coastal cuisine, refreshing island drinks, and vibrant dining.</p>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-4 leading-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">Welcome to <span class="text-sky-400">Island Vibz Seafood</span></h1>
+            <p class="text-base sm:text-lg md:text-xl text-islandSand mb-8 max-w-xl px-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">Experience authentic coastal cuisine, refreshing island drinks, and vibrant dining.</p>
             <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto px-4 sm:px-0">
-                <a href="#menu" onclick="jumpToSection(event, 'menu')" class="bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark px-8 py-3.5 rounded-full font-extrabold hover:opacity-90 transition shadow-lg text-center">Explore Menu</a>
-                <!-- Book Event Space Button with Red and Blue line/border -->
-                <a href="#events" onclick="jumpToSection(event, 'events')" class="bg-black/80 text-white px-8 py-3.5 rounded-full font-extrabold border-2 border-transparent bg-gradient-to-r from-red-500 via-sky-400 to-red-500 bg-clip-border hover:opacity-90 transition shadow-[0_0_20px_rgba(56,189,248,0.3)] text-center">Book Event Space</a>
+                <a href="#menu" onclick="jumpToSection(event, 'menu')" class="glass-cta text-white px-8 py-3.5 rounded-full font-extrabold text-center tracking-wide">Explore Menu</a>
+                <a href="#events" onclick="jumpToSection(event, 'events')" class="glass-cta-secondary text-white px-8 py-3.5 rounded-full font-extrabold text-center tracking-wide">Book Event Space</a>
             </div>
         </div>
     </section>
@@ -517,7 +551,7 @@
                     <span class="text-sky-400 font-bold text-xs uppercase tracking-widest block mb-1">Interactive Reservation Book</span>
                     <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-2">Book a Dining Table</h2>
                     <p class="text-islandSand/90 text-xs sm:text-sm max-w-md mx-auto mb-6">Tap here to open the reservation book and secure your spot.</p>
-                    <button class="bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark px-8 py-3 rounded-full font-extrabold hover:opacity-90 transition shadow-lg shadow-sky-500/30 text-sm sm:text-base inline-flex items-center space-x-2">
+                    <button type="button" class="bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark px-8 py-3 rounded-full font-extrabold hover:opacity-90 transition shadow-lg shadow-sky-500/30 text-sm sm:text-base inline-flex items-center space-x-2">
                         <i class="fa-solid fa-hand-pointer"></i> <span>Open Booking Book</span>
                     </button>
                 </div>
@@ -578,6 +612,13 @@
                                 <option value="6+ People" class="bg-islandDark text-white">6+ People</option>
                             </select>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-sky-400">Dining Area</label>
+                        <select id="book-dining-area" required class="w-full bg-black/60 border border-sky-500/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-sky-400 text-sm shadow-inner">
+                            <option value="Indoor Dining" selected class="bg-islandDark text-white">Indoor Dining</option>
+                            <option value="Outdoor Dining" class="bg-islandDark text-white">Outdoor Dining</option>
+                        </select>
                     </div>
                     <button type="submit" class="w-full bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark py-3.5 rounded-xl font-extrabold hover:opacity-90 transition shadow-lg shadow-sky-500/30 text-base">Confirm Table Booking</button>
                 </form>
@@ -664,7 +705,7 @@
     <section id="gallery" class="py-14 overflow-hidden w-full">
         <div class="text-center mb-6 px-4">
             <h2 class="text-3xl sm:text-4xl font-bold text-white mb-2">Island Gallery</h2>
-            <p class="text-sky-400 text-sm sm:text-base">Click any image to view in full size</p>
+            <p class="text-sky-400 text-sm sm:text-base">Fresh catches, signature platters, and island vibes</p>
         </div>
         
         <div class="relative w-full overflow-hidden">
@@ -740,7 +781,7 @@
                     <h3 class="text-xl font-bold text-white mb-4 flex items-center space-x-2">
                         <i class="fa-solid fa-star text-sky-400"></i> <span>Recent Reviews</span>
                     </h3>
-                    <div id="reviews-container" class="space-y-4 max-h-[420px] overflow-y-auto pr-1">
+                    <div id="reviews-container" class="space-y-4 max-h-[420px] overflow-y-auto scroll-smooth pr-1">
                         <div class="bg-black/40 backdrop-blur-md p-4 rounded-2xl border border-white/10">
                             <div class="flex justify-between items-center mb-1">
                                 <strong class="text-white text-sm">Marcus S.</strong>
@@ -814,6 +855,20 @@
         </div>
     </div>
 
+    <!-- Meal / Platter Ingredient Customization Modal -->
+    <div id="customize-meal-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="closeMealCustomizeModal()">
+        <div class="bg-islandDark w-full max-w-md p-6 rounded-2xl border-2 border-sky-400 shadow-2xl relative" onclick="event.stopPropagation()">
+            <button onclick="closeMealCustomizeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="customize-meal-title" class="text-xl font-extrabold text-sky-400 mb-1">Customize Meal</h3>
+            <p class="text-xs sm:text-sm text-islandSand/80 mb-4">Uncheck anything you don't want included in your order:</p>
+            <div id="customize-meal-options" class="grid grid-cols-2 gap-2.5 mb-6"></div>
+            <div class="flex space-x-3">
+                <button type="button" onclick="closeMealCustomizeModal()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-black/60 border border-white/20 text-white hover:border-sky-400 transition">Cancel</button>
+                <button type="button" id="confirm-meal-customize-btn" onclick="confirmCustomizedMeal()" class="flex-2 w-full py-2.5 px-4 rounded-xl font-extrabold text-sm bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark hover:opacity-90 transition shadow-lg">Add to Order</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Order Drawer -->
     <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-black/95 backdrop-blur-xl border-l-2 border-black shadow-[0_0_50px_rgba(0,0,0,0.95)] z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
         <div class="p-6 border-b border-white/10 bg-black flex justify-between items-center">
@@ -865,9 +920,66 @@
         <p class="text-sm text-islandSand/60">&copy; 2026 All rights reserved. Site by MS Media.</p>
     </footer>
 
+    <!-- Sticky Reservation Bar -->
+    <div id="sticky-reservation-bar" class="fixed bottom-0 inset-x-0 z-30 bg-islandDark/90 backdrop-blur-lg border-t border-sky-400/40 shadow-[0_-10px_30px_rgba(0,0,0,0.65)] px-3 sm:px-6 py-2.5">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse flex-shrink-0"></span>
+                <p class="text-xs sm:text-sm text-islandSand/90 truncate">
+                    <strong class="text-white">Island Vibz Seafood</strong> <span class="hidden sm:inline">• 195 Manor Centre, Constant Spring Rd</span>
+                </p>
+            </div>
+            <button type="button" onclick="openStickyReservation()" class="flex-shrink-0 bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark px-4 sm:px-6 py-2 rounded-full font-extrabold text-xs sm:text-sm hover:opacity-90 transition shadow-md flex items-center space-x-2">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Book a Table</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating FAQ Chat Widget -->
+    <div id="faq-chat-widget" class="fixed bottom-16 right-4 sm:right-6 z-40">
+        <div id="faq-chat-panel" class="hidden mb-3 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-[#0c1a20]/95 backdrop-blur-xl border border-sky-400/50 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-gradient-to-r from-green-700/80 via-sky-600/80 to-red-700/80 flex items-center justify-between border-b border-white/15">
+                <div class="flex items-center space-x-2.5">
+                    <img src="logo.png" alt="Island Vibe Chat" class="w-8 h-8 rounded-full object-cover border border-white/40 bg-black">
+                    <div>
+                        <p class="text-sm font-extrabold text-white leading-tight">Island Vibe Concierge</p>
+                        <p class="text-[11px] text-white/85">Menu, hours, specials & bookings</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleFaqChat()" class="text-white/80 hover:text-white p-1" aria-label="Close chat">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="faq-chat-messages" class="p-3.5 space-y-3 max-h-72 overflow-y-auto text-xs sm:text-sm"></div>
+
+            <div class="px-3.5 pb-2.5 flex flex-wrap gap-1.5 border-t border-white/10 pt-2.5 bg-black/30">
+                <button type="button" onclick="askFaqQuestion('What are your menu & specials?')" class="text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 px-2.5 py-1 rounded-full transition">Menu & Specials</button>
+                <button type="button" onclick="askFaqQuestion('What are your opening hours and location?')" class="text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 px-2.5 py-1 rounded-full transition">Hours & Location</button>
+                <button type="button" onclick="askFaqQuestion('Do you offer event space rental?')" class="text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 px-2.5 py-1 rounded-full transition">Event Space</button>
+                <button type="button" onclick="askFaqQuestion('How do delivery and pickup work?')" class="text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 px-2.5 py-1 rounded-full transition">Delivery & Pickup</button>
+            </div>
+
+            <form id="faq-chat-form" onsubmit="handleFaqSubmit(event)" class="p-2.5 bg-black/70 border-t border-white/10 flex items-center space-x-2">
+                <input type="text" id="faq-chat-input" placeholder="Ask about menu, specials, hours..." class="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none focus:border-sky-400">
+                <button type="submit" class="bg-sky-400 hover:bg-sky-300 text-islandDark font-bold px-3 py-2 rounded-xl text-xs sm:text-sm transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+
+        <button type="button" onclick="openFaqWhatsApp()" class="ml-auto flex items-center space-x-2 bg-gradient-to-r from-green-600 via-sky-400 to-red-600 text-islandDark font-extrabold px-4 py-3 rounded-full shadow-[0_12px_30px_rgba(56,189,248,0.45)] hover:opacity-95 transition">
+            <i class="fa-solid fa-comment-dots text-base"></i>
+            <span class="text-xs sm:text-sm">Ask FAQ</span>
+        </button>
+    </div>
+
     <!-- JavaScript Application Logic -->
     <script>
         const NCB_RENDER_API_BASE = "https://islandvibes.onrender.com";
+        const defaultPlatterIngredients = ["Lobster", "Shrimp", "Crab", "Egg", "Mussels", "Corn", "Sausage"];
+        let pendingCustomMealItem = null;
         let currentFulfillment = 'delivery';
         let currentCategory = '';
         let reviews = [
@@ -923,6 +1035,14 @@
         function closeBookingBook() {
             document.getElementById('book-form-state').classList.add('hidden');
             document.getElementById('book-cover-state').classList.remove('hidden');
+        }
+
+        function openStickyReservation() {
+            openBookingBook();
+            const section = document.getElementById('booking');
+            if (section) {
+                section.scrollIntoView({ behavior: 'auto' });
+            }
         }
 
         function setFulfillmentType(type) {
@@ -1187,6 +1307,7 @@
                     </div>
                 `;
             });
+            container.scrollTop = 0;
         }
 
         async function handleReviewSubmit(e) {
@@ -1357,11 +1478,72 @@
             }, 1400);
         }
 
+        function isCustomizablePlatter(item) {
+            if (!item) return false;
+            const combinedText = `${item.title || ''} ${item.desc || ''}`.toLowerCase();
+            return combinedText.includes('platter');
+        }
+
+        function openMealCustomizeModal(item) {
+            pendingCustomMealItem = item;
+            document.getElementById('customize-meal-title').innerText = `Customize ${item.title}`;
+            const optionsContainer = document.getElementById('customize-meal-options');
+            optionsContainer.innerHTML = '';
+
+            defaultPlatterIngredients.forEach(ingredient => {
+                const safeIngredient = escapeHTML(ingredient);
+                optionsContainer.innerHTML += `
+                    <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-sky-400 transition text-sm text-white">
+                        <input type="checkbox" value="${safeIngredient}" checked class="w-4 h-4 accent-sky-400 rounded">
+                        <span>${safeIngredient}</span>
+                    </label>
+                `;
+            });
+
+            document.getElementById('customize-meal-modal').classList.remove('hidden');
+        }
+
+        function closeMealCustomizeModal() {
+            document.getElementById('customize-meal-modal').classList.add('hidden');
+            pendingCustomMealItem = null;
+        }
+
+        function confirmCustomizedMeal() {
+            if (!pendingCustomMealItem) return;
+            const checkboxes = document.querySelectorAll('#customize-meal-options input[type="checkbox"]');
+            const removedItems = [];
+
+            checkboxes.forEach(cb => {
+                if (!cb.checked) {
+                    removedItems.push(`No ${cb.value}`);
+                }
+            });
+
+            const customizedTitle = removedItems.length > 0
+                ? `${pendingCustomMealItem.title} (${removedItems.join(', ')})`
+                : pendingCustomMealItem.title;
+
+            cart.push({
+                ...pendingCustomMealItem,
+                title: customizedTitle
+            });
+            updateCartUI();
+            showFloatingAddToCartTag();
+            closeMealCustomizeModal();
+            toggleCartDrawer(true);
+        }
+
         function addToCart(id) {
             const item = menuItems.find(m => m.id == id);
+            if (!item) return;
+            if (isCustomizablePlatter(item)) {
+                openMealCustomizeModal(item);
+                return;
+            }
             cart.push(item);
             updateCartUI();
             showFloatingAddToCartTag();
+            toggleCartDrawer(true);
         }
 
         function updateCartUI() {
@@ -1471,13 +1653,15 @@
             const date = document.getElementById('book-date').value;
             const time = document.getElementById('book-time').value;
             const guests = document.getElementById('book-guests').value;
+            const diningArea = document.getElementById('book-dining-area').value;
 
             let bookingText = `Hello Island Vibe Seafood, I would like to book a dining table:%0A%0A`;
             bookingText += `*Full Name:* ${encodeURIComponent(name)}%0A`;
             bookingText += `*Phone Number:* ${encodeURIComponent(phone)}%0A`;
             bookingText += `*Date:* ${encodeURIComponent(date)}%0A`;
             bookingText += `*Time Slot:* ${encodeURIComponent(time)}%0A`;
-            bookingText += `*Guests:* ${encodeURIComponent(guests)}%0A%0A`;
+            bookingText += `*Guests:* ${encodeURIComponent(guests)}%0A`;
+            bookingText += `*Dining Area:* ${encodeURIComponent(diningArea)}%0A%0A`;
             bookingText += `Please confirm my reservation!`;
 
             const whatsappNumber = "18768668798";
@@ -1489,6 +1673,108 @@
             }, 1000);
         }
 
+        // Floating FAQ Chat Widget Logic
+        let faqInitialized = false;
+
+        function openFaqWhatsApp(customQuestion) {
+            const whatsappNumber = "18768668798";
+            const questionText = customQuestion
+                ? `Hello Island Vibe Seafood, I have a question: ${customQuestion}`
+                : "Hello Island Vibe Seafood, I have a question about your menu, hours, location, or bookings: ";
+            window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(questionText)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function initFaqChat() {
+            if (faqInitialized) return;
+            faqInitialized = true;
+            appendFaqMessage('bot', "Welcome to Island Vibe Seafood! Ask me about our Dinner, Drinks, or Cocktails menu, specials, hours, location, or table/event bookings.");
+        }
+
+        function toggleFaqChat() {
+            initFaqChat();
+            const panel = document.getElementById('faq-chat-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                const input = document.getElementById('faq-chat-input');
+                if (input) input.focus();
+            }
+        }
+
+        function appendFaqMessage(sender, text) {
+            const container = document.getElementById('faq-chat-messages');
+            if (!container) return;
+            const isBot = sender === 'bot';
+            const row = document.createElement('div');
+            row.className = isBot ? 'flex items-start space-x-2' : 'flex justify-end';
+
+            const bubble = document.createElement('div');
+            bubble.className = isBot
+                ? 'bg-white/10 border border-sky-400/25 text-islandSand rounded-2xl rounded-tl-sm px-3 py-2 max-w-[85%] leading-relaxed'
+                : 'bg-sky-400 text-islandDark font-semibold rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] leading-relaxed';
+            bubble.textContent = text;
+
+            if (isBot) {
+                const badge = document.createElement('span');
+                badge.className = 'w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5';
+                badge.innerHTML = '<i class="fa-solid fa-fish"></i>';
+                row.appendChild(badge);
+            }
+            row.appendChild(bubble);
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function getFaqAnswer(question) {
+            const q = question.toLowerCase();
+
+            if (q.includes('hour') || q.includes('open') || q.includes('time') || q.includes('close')) {
+                return "We're open every day from 2pm - 12am (Visitor info lists 2pm - 12am daily; call 876-669-7330 or 876-866-8798 to confirm holiday or special hours).";
+            }
+            if (q.includes('location') || q.includes('address') || q.includes('where') || q.includes('direction') || q.includes('map')) {
+                return "You'll find us at 195 Manor Centre, Constant Spring Road, Kingston, Jamaica. Scroll to 'Find Us' for the map and directions.";
+            }
+            if (q.includes('event') || q.includes('party') || q.includes('wedding') || q.includes('shower') || q.includes('meeting') || q.includes('venue') || q.includes('45,000')) {
+                return "Our private air-conditioned event lounge includes one bar and is JMD $45,000 for space rental only (food, drinks, and decor are separate). Select an event type in the Event Space section to book.";
+            }
+            if (q.includes('book') || q.includes('table') || q.includes('reserv')) {
+                return "Tap 'Book a Table' in the bottom bar or open the Interactive Reservation Book under 'Book a Dining Table' to pick your date, time slot, and party size.";
+            }
+            if (q.includes('deliver') || q.includes('pickup') || q.includes('takeout') || q.includes('pay') || q.includes('ncb')) {
+                return "We offer Dining, Outdoor Dining, Takeout, Delivery, and Pickup. Add items to your order drawer, choose Delivery or Pickup, and check out via NCB.";
+            }
+            if (q.includes('special') || q.includes('menu') || q.includes('food') || q.includes('platter') || q.includes('oxtail') || q.includes('fish') || q.includes('goat') || q.includes('cocktail') || q.includes('drink')) {
+                const titles = menuItems.slice(0, 6).map(m => `${m.title} (${m.price})`).join(', ');
+                return `Tap Dinner, Drinks, or Cocktails in Our Island Menu to browse everything—including platters, pastas, fish, curry goat, and oxtail. Featured items right now include: ${titles}.`;
+            }
+            if (q.includes('phone') || q.includes('call') || q.includes('contact') || q.includes('whatsapp')) {
+                return "You can call us at 876-669-7330 or 876-866-8798, or reach out via WhatsApp from the footer or table booking form.";
+            }
+
+            return "I can help with menu categories & specials, hours, 195 Manor Centre / Constant Spring Rd directions, table reservations, delivery/pickup, and JMD $45,000 event space rentals. What would you like to know?";
+        }
+
+        function askFaqQuestion(questionText) {
+            initFaqChat();
+            const panel = document.getElementById('faq-chat-panel');
+            if (panel && panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+            }
+            appendFaqMessage('user', questionText);
+            const reply = getFaqAnswer(questionText);
+            setTimeout(() => appendFaqMessage('bot', reply), 180);
+        }
+
+        function handleFaqSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('faq-chat-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            askFaqQuestion(text);
+        }
+
+        initFaqChat();
         fetchData();
     </script>
 </body>

@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const crypto = require('crypto');
+// const twilio = require('twilio');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -12,6 +13,15 @@ const POWERTRANZ_PASSWORD = process.env.POWERTRANZ_PASSWORD || '';
 const POWERTRANZ_API_URL = (process.env.POWERTRANZ_API_URL || 'https://staging.ptranz.com/api').replace(/\/+$/, '');
 const APP_BASE_URL = (process.env.APP_BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const DEFAULT_WHATSAPP_NUMBER = '18768668798';
+
+// const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID || '';
+// const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN || '';
+// const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER || '';
+// const TWILIO_WHATSAPP_NUMBER = process.env.TWILIO_WHATSAPP_NUMBER || '';
+
+// const twilioClient = (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN)
+//     ? twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+//     : null;
 
 // In-memory store for pending orders (swap for Firestore/DB if needed across multiple instances)
 const pendingOrders = new Map();
@@ -32,6 +42,36 @@ function parsePriceToNumber(priceValue) {
     const parsed = parseFloat(cleaned);
     return Number.isFinite(parsed) ? parsed : 0;
 }
+
+// function formatTwilioAddress(numberOrAddress, isWhatsApp = false) {
+//     const raw = String(numberOrAddress || '').trim();
+//     if (!raw) return '';
+//     const cleaned = raw.startsWith('whatsapp:') ? raw.slice('whatsapp:'.length).trim() : raw;
+//     const normalized = cleaned.startsWith('+') ? cleaned : `+${cleaned.replace(/\D/g, '')}`;
+//     return isWhatsApp ? `whatsapp:${normalized}` : normalized;
+// }
+
+// async function sendTwilioNotification({ to, body, channel = 'sms' }) {
+//     if (!twilioClient) {
+//         return { skipped: true, reason: 'Twilio credentials are not configured.' };
+//     }
+//     const useWhatsApp = channel === 'whatsapp';
+//     const fromAddr = formatTwilioAddress(
+//         useWhatsApp ? (TWILIO_WHATSAPP_NUMBER || TWILIO_PHONE_NUMBER) : TWILIO_PHONE_NUMBER,
+//         useWhatsApp
+//     );
+//     const toAddr = formatTwilioAddress(to, useWhatsApp);
+//
+//     if (!fromAddr || !toAddr) {
+//         return { skipped: true, reason: 'Missing Twilio from/to number.' };
+//     }
+//
+//     return twilioClient.messages.create({
+//         from: fromAddr,
+//         to: toAddr,
+//         body: String(body || '')
+//     });
+// }
 
 function buildWhatsAppRedirectUrl(order) {
     const waNumber = (order.whatsappNumber || DEFAULT_WHATSAPP_NUMBER).replace(/\D/g, '') || DEFAULT_WHATSAPP_NUMBER;
