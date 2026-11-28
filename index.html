@@ -422,47 +422,6 @@
         </div>
     </div>
 
-    <!-- Menu Section -->
-    <section id="menu" class="py-14 px-3 sm:px-6 relative bg-gradient-to-br from-[#1b3b22] via-[#09323a] via-[#5c4708] to-[#631818] border-y border-sky-500/20 w-full overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-500/10 via-yellow-500/10 to-transparent pointer-events-none z-0"></div>
-
-        <div class="absolute right-[-40px] sm:right-10 bottom-0 pointer-events-none z-0 opacity-15 animate-sway">
-            <svg class="w-72 h-96 sm:w-96 sm:h-[450px] text-sky-400" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C11.45 2 11 2.45 11 3V5.08C7.14 5.57 4 8.87 4 12.83C4 13.38 4.45 13.83 5 13.83C5.55 13.83 6 13.38 6 12.83C6 9.87 8.35 7.45 11.23 7.04C11.16 7.35 11.12 7.67 11.12 8C11.12 10.3 12.5 12.23 14.5 13.11C13.83 14.45 13 15.93 12 17.5C10.74 15.42 9.5 13.31 8.5 11.18C8.28 10.71 7.73 10.51 7.26 10.73C6.79 10.95 6.59 11.5 6.81 11.97C7.94 14.39 9.35 16.8 10.84 19.16C10.61 20.37 9.86 21.41 8.78 22.05C8.31 22.33 8.16 22.94 8.44 23.41C8.72 23.88 9.33 24.03 9.8 23.75C11.4 22.81 12.42 21.17 12.7 19.34C13.12 19.57 13.57 19.78 14.04 19.96C14.53 20.15 15.08 19.9 15.27 19.41C15.46 18.92 15.21 18.37 14.72 18.18C14.16 17.97 13.62 17.71 13.11 17.41C14.5 15.11 15.65 12.75 16.35 10.32C17.72 11.18 19.37 11.55 21 11.26C21.55 11.16 21.93 10.65 21.83 10.1C21.73 9.55 21.22 9.17 20.67 9.27C19.4 9.5 18.06 9.22 17.02 8.54C17.43 7.67 17.7 6.75 17.82 5.81C20.35 6.74 22.18 9.17 22.18 12C22.18 12.55 22.63 13 23.18 13C23.73 13 24.18 12.55 24.18 12C24.18 8.18 21.42 4.97 17.78 4.19V3C17.78 2.45 17.33 2 16.78 2H12Z"/>
-            </svg>
-        </div>
-
-        <div class="max-w-6xl mx-auto relative z-10 w-full">
-            <div class="text-center mb-8">
-                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-2">Our Island Menu</h2>
-                <p class="text-sky-400 text-sm sm:text-base">Tap a category below to explore our signature selections</p>
-            </div>
-
-            <!-- Category Tabs -->
-            <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-center sm:items-center sm:space-x-6 mb-8 w-full px-1">
-                <button onclick="filterMenuCategory('dinner')" id="tab-dinner" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
-                    <i class="fa-solid fa-utensils mb-1 sm:mb-0"></i><span>Dinner</span>
-                </button>
-                <button onclick="filterMenuCategory('drinks')" id="tab-drinks" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
-                    <i class="fa-solid fa-wine-glass mb-1 sm:mb-0"></i><span>Drinks</span>
-                </button>
-                <button onclick="filterMenuCategory('cocktail')" id="tab-cocktail" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
-                    <i class="fa-solid fa-martini-glass-citrus mb-1 sm:mb-0"></i><span>Cocktails</span>
-                </button>
-            </div>
-
-            <div id="menu-grid" class="grid grid-cols-2 gap-3 sm:gap-6 lg:gap-8 w-full">
-                <div class="col-span-2 text-center py-12 px-4 bg-black/40 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-2xl">
-                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-sky-500/10 border border-sky-500/40 flex items-center justify-center text-sky-400 text-2xl shadow-[0_0_20px_rgba(56,189,248,0.3)] animate-bounce">
-                        <i class="fa-solid fa-utensils"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Discover Our Island Flavors</h3>
-                    <p class="text-islandSand/80 text-sm sm:text-base max-w-md mx-auto">Select **Dinner**, **Drinks**, or **Cocktails** above to reveal our delicious offerings and place your order!</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- VISITOR & SERVICE INFORMATION BANNER -->
     <section class="py-10 px-4 sm:px-6 relative bg-gradient-to-r from-green-950/70 via-sky-950/50 via-yellow-950/50 to-red-950/70 border-b border-sky-500/30 w-full">
         <div class="max-w-5xl mx-auto bg-gradient-to-r from-green-950/80 via-black/90 to-red-950/80 p-6 sm:p-8 rounded-3xl border-2 border-sky-500/40 shadow-[0_15px_40px_rgba(56,189,248,0.2)] text-center">
@@ -470,7 +429,7 @@
                 <i class="fa-solid fa-circle-info"></i> <span>Visitor & Service Information</span>
             </div>
             
-            <h3 class="text-xl sm:text-3xl font-extrabold text-white mb-6">We're Open Every Day From 2pm - 12am</h3>
+            <h3 class="whitespace-nowrap text-[15px] xs:text-base sm:text-3xl font-extrabold text-white mb-6">We're Open Every Day From 2pm - 12am</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-islandSand/90 text-sm sm:text-base mb-6">
                 <div class="relative overflow-hidden bg-black/50 p-4 rounded-xl border border-white/10 flex flex-col items-center justify-center space-y-1 min-h-[150px]">
@@ -509,6 +468,47 @@
             <div class="flex justify-center space-x-4">
                 <a href="#booking" onclick="jumpToSection(event, 'booking')" class="bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark px-6 py-2.5 rounded-full font-extrabold hover:opacity-90 transition text-sm shadow-lg">Book a Table</a>
                 <a href="#directions" onclick="jumpToSection(event, 'directions')" class="bg-transparent border border-sky-400 text-sky-400 px-6 py-2.5 rounded-full font-bold hover:bg-sky-400 hover:text-islandDark transition text-sm">Get Directions</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-14 px-3 sm:px-6 relative bg-gradient-to-br from-[#1b3b22] via-[#09323a] via-[#5c4708] to-[#631818] border-y border-sky-500/20 w-full overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-500/10 via-yellow-500/10 to-transparent pointer-events-none z-0"></div>
+
+        <div class="absolute right-[-40px] sm:right-10 bottom-0 pointer-events-none z-0 opacity-15 animate-sway">
+            <svg class="w-72 h-96 sm:w-96 sm:h-[450px] text-sky-400" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C11.45 2 11 2.45 11 3V5.08C7.14 5.57 4 8.87 4 12.83C4 13.38 4.45 13.83 5 13.83C5.55 13.83 6 13.38 6 12.83C6 9.87 8.35 7.45 11.23 7.04C11.16 7.35 11.12 7.67 11.12 8C11.12 10.3 12.5 12.23 14.5 13.11C13.83 14.45 13 15.93 12 17.5C10.74 15.42 9.5 13.31 8.5 11.18C8.28 10.71 7.73 10.51 7.26 10.73C6.79 10.95 6.59 11.5 6.81 11.97C7.94 14.39 9.35 16.8 10.84 19.16C10.61 20.37 9.86 21.41 8.78 22.05C8.31 22.33 8.16 22.94 8.44 23.41C8.72 23.88 9.33 24.03 9.8 23.75C11.4 22.81 12.42 21.17 12.7 19.34C13.12 19.57 13.57 19.78 14.04 19.96C14.53 20.15 15.08 19.9 15.27 19.41C15.46 18.92 15.21 18.37 14.72 18.18C14.16 17.97 13.62 17.71 13.11 17.41C14.5 15.11 15.65 12.75 16.35 10.32C17.72 11.18 19.37 11.55 21 11.26C21.55 11.16 21.93 10.65 21.83 10.1C21.73 9.55 21.22 9.17 20.67 9.27C19.4 9.5 18.06 9.22 17.02 8.54C17.43 7.67 17.7 6.75 17.82 5.81C20.35 6.74 22.18 9.17 22.18 12C22.18 12.55 22.63 13 23.18 13C23.73 13 24.18 12.55 24.18 12C24.18 8.18 21.42 4.97 17.78 4.19V3C17.78 2.45 17.33 2 16.78 2H12Z"/>
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto relative z-10 w-full">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-2">Our Island Menu</h2>
+                <p class="text-sky-400 text-sm sm:text-base">Tap a category below to explore our signature selections</p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-center sm:items-center sm:space-x-6 mb-8 w-full px-1">
+                <button onclick="filterMenuCategory('dinner')" id="tab-dinner" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
+                    <i class="fa-solid fa-utensils mb-1 sm:mb-0"></i><span>Dinner</span>
+                </button>
+                <button onclick="filterMenuCategory('drinks')" id="tab-drinks" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
+                    <i class="fa-solid fa-wine-glass mb-1 sm:mb-0"></i><span>Drinks</span>
+                </button>
+                <button onclick="filterMenuCategory('cocktail')" id="tab-cocktail" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
+                    <i class="fa-solid fa-martini-glass-citrus mb-1 sm:mb-0"></i><span>Cocktails</span>
+                </button>
+            </div>
+
+            <div id="menu-grid" class="grid grid-cols-2 gap-3 sm:gap-6 lg:gap-8 w-full">
+                <div class="col-span-2 text-center py-12 px-4 bg-black/40 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-2xl">
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-sky-500/10 border border-sky-500/40 flex items-center justify-center text-sky-400 text-2xl shadow-[0_0_20px_rgba(56,189,248,0.3)] animate-bounce">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Discover Our Island Flavors</h3>
+                    <p class="text-islandSand/80 text-sm sm:text-base max-w-md mx-auto">Select **Dinner**, **Drinks**, or **Cocktails** above to reveal our delicious offerings and place your order!</p>
+                </div>
             </div>
         </div>
     </section>
