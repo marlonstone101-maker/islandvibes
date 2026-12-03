@@ -155,8 +155,8 @@ const powerTranzPayload = {
         },
         MerchantResponseUrl: callbackUrl,
         HostedPage: {
-            PageSet: 'HPPTest',
-            PageName: 'HPPTest'
+            PageSet: process.env.POWERTRANZ_PAGE_SET || 'HPPTest',
+            PageName: process.env.POWERTRANZ_PAGE_NAME || 'HPPTest'
         }
     }
 };
