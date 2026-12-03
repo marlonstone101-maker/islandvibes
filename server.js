@@ -209,7 +209,19 @@ if (redirectForm) {
 // NCB / PowerTranz Payment Callback & Return Handler
 async function handleNcbCallback(req, res) {
     try {
-        const payload = { ...(req.query || {}), ...(req.body || {}) };
+        const rawPayload = { ...(req.query || {}), ...(req.body || {}) };
+        let parsedResponse = {};
+        if (typeof rawPayload.Response === 'string') {
+            try {
+                parsedResponse = JSON.parse(rawPayload.Response);
+            } catch (_) {}
+        } else if (rawPayload.Response && typeof rawPayload.Response === 'object') {
+            parsedResponse = rawPayload.Response;
+        }
+
+        const payload = { ...rawPayload, ...parsedResponse };
+        console.log('PowerTranz Callback Payload:', JSON.stringify(payload));
+
         const orderId = String(payload.orderId || payload.OrderIdentifier || '').trim();
         const order = pendingOrders.get(orderId) || {
             orderId: orderId || 'NCB-ORDER',
@@ -218,17 +230,19 @@ async function handleNcbCallback(req, res) {
             whatsappNumber: DEFAULT_WHATSAPP_NUMBER
         };
 
-        // If a SpiToken is returned from 3DS challenge, complete/verify payment with /spi/payment
+        // If a SpiToken is returned from 3DS/HPP challenge, complete/verify payment with /spi/payment
+        const spiToken = payload.SpiToken || payload.spiToken;
         let finalTxn = payload;
-        if (payload.SpiToken && POWERTRANZ_ID && POWERTRANZ_PASSWORD) {
+        if (spiToken && POWERTRANZ_ID && POWERTRANZ_PASSWORD) {
             const settleRes = await fetch(`${POWERTRANZ_API_URL}/Api/spi/payment`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(String(payload.SpiToken))
+                body: JSON.stringify(String(spiToken))
             });
             const settleData = await settleRes.json().catch(() => null);
+            console.log('PowerTranz /Api/spi/payment response:', settleRes.status, JSON.stringify(settleData));
             if (settleData && typeof settleData === 'object') {
                 finalTxn = { ...payload, ...settleData };
             }
