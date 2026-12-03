@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 3000;
 
 const POWERTRANZ_ID = process.env.POWERTRANZ_ID || '';
 const POWERTRANZ_PASSWORD = process.env.POWERTRANZ_PASSWORD || '';
-const POWERTRANZ_API_URL = (process.env.POWERTRANZ_API_URL || 'https://staging.ptranz.com/api').replace(/\/+$/, '');
+const POWERTRANZ_API_URL = (process.env.POWERTRANZ_API_URL || 'https://staging.ptranz.com').replace(/\/+$/, '');
 const APP_BASE_URL = (process.env.APP_BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const DEFAULT_WHATSAPP_NUMBER = '18768668798';
 
@@ -18,8 +18,8 @@ const pendingOrders = new Map();
 
 // Middleware
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Serve static frontend files (HTML, CSS, JS, images, videos)
 app.use(express.static(path.join(__dirname)));
