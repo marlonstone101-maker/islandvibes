@@ -139,13 +139,10 @@ const lastName = nameParts.slice(1).join(' ') || 'Order';
 const powerTranzPayload = {
     TransactionIdentifier: crypto.randomUUID(),
     TotalAmount: Number(amountJmd.toFixed(2)),
-    CurrencyCode: '388',
+    CurrencyCode: '388', // JMD
     ThreeDSecure: true,
+    Source: {},
     OrderIdentifier: orderId,
-    Source: {
-        CardholderName: `${firstName} ${lastName}`.trim()
-        // Add card fields here if collecting card details directly, or confirm HPP/SPI fields with your PowerTranz setup
-    },
     BillingAddress: {
         FirstName: firstName,
         LastName: lastName,
@@ -153,9 +150,14 @@ const powerTranzPayload = {
     },
     ExtendedData: {
         ThreeDSecure: {
-            ChallengeWindowSize: 4
+            ChallengeWindowSize: 4,
+            ChallengeIndicator: '01'
         },
-        MerchantResponseUrl: callbackUrl
+        MerchantResponseUrl: callbackUrl,
+        HostedPage: {
+            PageSet: 'HPPTest',
+            PageName: 'HPPTest'
+        }
     }
 };
 
