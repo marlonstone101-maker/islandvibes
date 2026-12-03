@@ -131,24 +131,33 @@ app.post('/api/ncb/create-payment', async (req, res) => {
 
         pendingOrders.set(orderId, orderRecord);
 
-        const powerTranzPayload = {
-            TransactionIdentifier: crypto.randomUUID(),
-            TotalAmount: Number(amountJmd.toFixed(2)),
-            CurrencyCode: '388', // JMD
-            ThreeDSecure: true,
-            OrderIdentifier: orderId,
-            BillingAddress: {
-                FirstName: customerName.split(' ')[0] || customerName,
-                LastName: customerName.split(' ').slice(1).join(' ') || 'Customer',
-                PhoneNumber: customerPhone
-            },
-            ExtendedData: {
-                ThreeDSecure: {
-                    ChallengeWindowSize: 4
-                },
-                MerchantResponseUrl: callbackUrl
-            }
-        };
+        const cleanPhone = String(customerPhone || '').replace(/\D/g, '');
+const nameParts = String(customerName || '').trim().split(/\s+/).filter(Boolean);
+const firstName = nameParts[0] || 'Customer';
+const lastName = nameParts.slice(1).join(' ') || 'Order';
+
+const powerTranzPayload = {
+    TransactionIdentifier: crypto.randomUUID(),
+    TotalAmount: Number(amountJmd.toFixed(2)),
+    CurrencyCode: '388',
+    ThreeDSecure: true,
+    OrderIdentifier: orderId,
+    Source: {
+        CardholderName: `${firstName} ${lastName}`.trim()
+        // Add card fields here if collecting card details directly, or confirm HPP/SPI fields with your PowerTranz setup
+    },
+    BillingAddress: {
+        FirstName: firstName,
+        LastName: lastName,
+        PhoneNumber: cleanPhone
+    },
+    ExtendedData: {
+        ThreeDSecure: {
+            ChallengeWindowSize: 4
+        },
+        MerchantResponseUrl: callbackUrl
+    }
+};
 
         const ptResponse = await fetch(`${POWERTRANZ_API_URL}/Api/spi/Sale`, {
             method: 'POST',
@@ -161,6 +170,7 @@ app.post('/api/ncb/create-payment', async (req, res) => {
         });
 
         const ptData = await ptResponse.json().catch(() => ({}));
+        console.log('PowerTranz Sale Response:', ptResponse.status, JSON.stringify(ptData));
 
         if (!ptResponse.ok) {
             return res.status(502).json({
