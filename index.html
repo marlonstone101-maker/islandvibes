@@ -613,24 +613,24 @@
     </section>
 
     <!-- EXPERIENCE ISLAND VIBEZ SEAFOOD VIDEO SECTION (KEPT WITH SCREENSHOT BANNER FRAMING) -->
-    <section class="relative py-14 px-4 sm:px-6 w-full bg-gradient-to-b from-[#0b1114] via-[#0b1f24] to-[#0b1114] overflow-hidden border-b border-sky-500/30">
+    <section class="relative py-16 sm:py-14 px-4 sm:px-6 w-full bg-gradient-to-b from-[#0b1114] via-[#0b1f24] to-[#0b1114] overflow-hidden border-b border-sky-500/30">
         <div class="max-w-5xl mx-auto relative z-10">
-            <div class="text-center mb-6">
+            <div class="text-center mb-6 sm:mb-7">
                 <span class="font-script text-3xl sm:text-4xl text-yellow-400 block leading-none">Vibe Showcase</span>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1 mb-2">Experience Island Vibz Seafood</h2>
                 <p class="text-islandSand/80 text-sm sm:text-base max-w-xl mx-auto">Take a quick cinematic look at our atmosphere, drinks, and culinary craftsmanship.</p>
             </div>
             
-            <div class="relative rounded-3xl overflow-hidden border-2 border-sky-400/60 shadow-[0_20px_50px_rgba(56,189,248,0.28)] bg-black aspect-video flex items-center justify-center">
-                <video autoplay muted loop playsinline class="w-full h-full object-cover">
+            <div class="relative rounded-3xl overflow-hidden border-2 border-sky-400/60 shadow-[0_20px_50px_rgba(56,189,248,0.28)] bg-black aspect-[4/3] sm:aspect-video min-h-[270px] sm:min-h-0 flex items-center justify-center p-1 sm:p-0">
+                <video autoplay muted loop playsinline class="w-full h-full object-cover object-top sm:object-[50%_20%] rounded-[20px] sm:rounded-none">
                     <source src="video2.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none flex items-end justify-between p-4 sm:p-6">
-                    <span class="bg-black/70 backdrop-blur-md border border-sky-400/40 text-sky-300 text-xs font-bold px-3.5 py-1.5 rounded-full">
-                        <i class="fa-solid fa-play mr-1.5 text-yellow-400"></i> Live Lounge &amp; Kitchen Reel
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/15 pointer-events-none flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2.5 sm:gap-4 p-3.5 sm:p-6">
+                    <span class="bg-black/75 backdrop-blur-md border border-sky-400/45 text-sky-300 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 inline-flex items-center">
+                        <i class="fa-solid fa-play mr-1.5 text-yellow-400"></i> Live Lounge &amp; Kitchen
                     </span>
-                    <button type="button" onclick="openBookingBook(); jumpToSection(event, 'booking');" class="pointer-events-auto bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-islandDark font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg hover:opacity-95 transition">
+                    <button type="button" onclick="openBookingBook(); jumpToSection(event, 'booking');" class="pointer-events-auto w-full sm:w-auto justify-center inline-flex items-center bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-islandDark font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg hover:opacity-95 transition whitespace-nowrap shrink-0">
                         Reserve Now &rarr;
                     </button>
                 </div>
