@@ -29,10 +29,10 @@
     <meta name="twitter:description" content="Authentic coastal cuisine, island drinks, takeout, dining, and event space at 195 Constant Spring Rd, Kingston, Jamaica.">
     <meta name="twitter:image" content="logo.png">
 
-    <!-- Front-End Security Headers (Compatible with Tailwind, FontAwesome, Firebase, Google Maps, NCB & WhatsApp) -->
+    <!-- Front-End Security Headers (Compatible with Tailwind, FontAwesome, Firebase, Google Maps, WiPay & WhatsApp) -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; connect-src 'self' https://islandvibes.onrender.com http://localhost:3000 https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net wss://*.firebaseio.com; frame-src 'self' https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; connect-src 'self' https://jm.wipayfinancial.com https://islandvibes.onrender.com http://localhost:3000 https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net wss://*.firebaseio.com; frame-src 'self' https://jm.wipayfinancial.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self';">
 
     <!-- Structured Data (JSON-LD) for Google Search & Local Business Rich Results -->
     <script type="application/ld+json">
@@ -905,7 +905,7 @@
                 <span>Total:</span>
                 <span id="cart-total" class="text-sky-400">$0.00</span>
             </div>
-            <button onclick="proceedToNCB()" class="w-full bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark py-3.5 rounded-xl font-extrabold hover:opacity-90 transition shadow-lg text-base">Pay</button>
+            <button onclick="proceedToWiPay()" class="w-full bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark py-3.5 rounded-xl font-extrabold hover:opacity-90 transition shadow-lg text-base">Pay</button>
         </div>
     </div>
 
@@ -976,7 +976,13 @@
 
     <!-- JavaScript Application Logic -->
     <script>
-        const NCB_RENDER_API_BASE = "https://islandvibes.onrender.com";
+        const WIPAY_API_URL = "https://jm.wipayfinancial.com/plugins/payments/request";
+        const WIPAY_ACCOUNT_NUMBER = "1234567890";
+        const WIPAY_ENVIRONMENT = "sandbox";
+        const WIPAY_FEE_STRUCTURE = "customer_pay";
+        const RESTAURANT_WHATSAPP_NUMBER = "18768668789";
+        const PENDING_WIPAY_STORAGE_KEY = "islandVibePendingWiPayOrder";
+
         const defaultPlatterIngredients = ["Lobster", "Shrimp", "Crab", "Egg", "Mussels", "Corn", "Sausage"];
         let pendingCustomMealItem = null;
         let currentFulfillment = 'delivery';
@@ -1007,22 +1013,194 @@
             return 'logo.png';
         }
 
-        function redirectToNCBCheckout(data) {
-            if (data && data.redirectUrl) {
-                window.location.href = data.redirectUrl;
-            } else if (data && data.redirectHtml) {
+        function parsePriceNumber(priceStr) {
+            const numeric = parseFloat(String(priceStr ?? '0').replace(/[^0-9.]/g, ''));
+            return Number.isFinite(numeric) ? numeric : 0;
+        }
+
+        function getWiPayResponseUrl(orderId) {
+            const base = `${window.location.origin}${window.location.pathname}`;
+            const separator = base.includes('?') ? '&' : '?';
+            return `${base}${separator}wipay_order=${encodeURIComponent(orderId)}`;
+        }
+
+        function buildOrderWhatsAppMessage(payload, paymentMeta = {}) {
+            const txId = paymentMeta.transaction_id || paymentMeta.order_id || payload.orderId || '';
+            if (payload.orderType === 'event_deposit') {
+                let text = `Hello Island Vibe Seafood, my WiPay event space deposit is paid! Here are my booking details:%0A%0A`;
+                text += `*Order / Tx ID:* ${encodeURIComponent(txId)}%0A`;
+                text += `*Event Type:* ${encodeURIComponent(payload.eventType || '')}%0A`;
+                text += `*Package:* ${encodeURIComponent(payload.packageName || 'Space Rental Only (JMD $45,000)')}%0A`;
+                text += `*Full Name:* ${encodeURIComponent(payload.customerName || '')}%0A`;
+                text += `*Phone Number:* ${encodeURIComponent(payload.customerPhone || '')}%0A`;
+                text += `*Event Date:* ${encodeURIComponent(payload.eventDate || '')}%0A`;
+                text += `*Estimated Guests:* ${encodeURIComponent(payload.estimatedGuests || '')}%0A`;
+                text += `*Amount Paid:* JMD $${Number(payload.amountJmd || 45000).toLocaleString()}%0A%0A`;
+                text += `Please confirm my event booking!`;
+                return text;
+            }
+
+            const items = Array.isArray(payload.items) ? payload.items : [];
+            const itemCounts = new Map();
+            items.forEach(item => {
+                const name = item.title || 'Item';
+                const unitPrice = parsePriceNumber(item.price);
+                const key = `${name}__${unitPrice}`;
+                const existing = itemCounts.get(key) || { name, unitPrice, qty: 0 };
+                existing.qty += 1;
+                itemCounts.set(key, existing);
+            });
+
+            const formattedItems = Array.from(itemCounts.values())
+                .map(entry => `- ${entry.qty}x ${entry.name} ($${(entry.unitPrice * entry.qty).toLocaleString()})`)
+                .join('%0A');
+
+            const computedTotal = items.reduce((sum, item) => sum + parsePriceNumber(item.price), 0);
+            const totalAmount = paymentMeta.total ? Number(paymentMeta.total) : computedTotal;
+
+            let text = `Hello Island Vibe Seafood, I have completed payment via WiPay! Please prepare my order:%0A%0A`;
+            if (txId) {
+                text += `*Order / Tx ID:* ${encodeURIComponent(txId)}%0A`;
+            }
+            text += `*Fulfillment:* ${encodeURIComponent((payload.fulfillment || 'delivery').toUpperCase())}%0A`;
+            text += `*Customer Name:* ${encodeURIComponent(payload.customerName || '')}%0A`;
+            text += `*Phone Number:* ${encodeURIComponent(payload.customerPhone || '')}%0A`;
+            if ((payload.fulfillment || 'delivery') === 'delivery') {
+                text += `*Delivery Address:* ${encodeURIComponent(payload.deliveryAddress || '')}%0A`;
+            }
+            text += `%0A*Items Ordered:*%0A${encodeURIComponent(decodeURIComponent(formattedItems))}%0A`;
+            text += `%0A*Total Paid:* JMD $${totalAmount.toLocaleString()}`;
+            return text;
+        }
+
+        function redirectToCustomerWhatsApp(messageText) {
+            const waUrl = `https://wa.me/${RESTAURANT_WHATSAPP_NUMBER}?text=${messageText}`;
+            window.location.href = waUrl;
+        }
+
+        async function startWiPayCheckout({ orderId, totalJmd, metadata }) {
+            try {
+                sessionStorage.setItem(PENDING_WIPAY_STORAGE_KEY, JSON.stringify({
+                    ...metadata,
+                    orderId,
+                    amountJmd: Number(totalJmd),
+                    createdAt: Date.now()
+                }));
+            } catch (storageErr) {
+                console.warn('Unable to save pending order in sessionStorage:', storageErr);
+            }
+
+            const params = new URLSearchParams();
+            params.append('account_number', WIPAY_ACCOUNT_NUMBER);
+            params.append('country_code', 'JM');
+            params.append('currency', 'JMD');
+            params.append('environment', WIPAY_ENVIRONMENT);
+            params.append('fee_structure', WIPAY_FEE_STRUCTURE);
+            params.append('method', 'credit_card');
+            params.append('order_id', orderId);
+            params.append('origin', 'Island Vibe Seafood');
+            params.append('response_url', getWiPayResponseUrl(orderId));
+            params.append('total', Number(totalJmd).toFixed(2));
+            params.append('data', JSON.stringify(metadata));
+
+            const response = await fetch(WIPAY_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params.toString(),
+                redirect: 'follow'
+            });
+
+            if (response.redirected && response.url) {
+                window.location.href = response.url;
+                return;
+            }
+
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                const data = await response.json();
+                if (data && data.url) {
+                    window.location.href = data.url;
+                    return;
+                }
+                throw new Error(data.message || 'Unable to create WiPay checkout session.');
+            }
+
+            const htmlText = await response.text();
+            if (htmlText && htmlText.includes('<form')) {
                 const container = document.createElement('div');
                 container.style.display = 'none';
-                container.innerHTML = data.redirectHtml;
+                container.innerHTML = htmlText;
                 document.body.appendChild(container);
                 const autoForm = container.querySelector('form');
                 if (autoForm) {
                     autoForm.submit();
-                } else {
-                    throw new Error('Missing redirect form from NCB payment gateway.');
+                    return;
                 }
-            } else {
-                throw new Error('Unexpected response from NCB payment server.');
+            }
+
+            throw new Error('Unexpected response from WiPay payment gateway.');
+        }
+
+        function checkWiPayReturnAndRedirectToWhatsApp() {
+            const searchParams = new URLSearchParams(window.location.search);
+            const status = (searchParams.get('status') || '').toLowerCase();
+            if (!status) return;
+
+            let savedPayload = null;
+            try {
+                const raw = sessionStorage.getItem(PENDING_WIPAY_STORAGE_KEY);
+                if (raw) {
+                    savedPayload = JSON.parse(raw);
+                }
+            } catch (err) {
+                console.warn('Unable to read saved WiPay payload:', err);
+            }
+
+            if (status === 'success') {
+                const paymentMeta = {
+                    transaction_id: searchParams.get('transaction_id') || '',
+                    order_id: searchParams.get('order_id') || searchParams.get('wipay_order') || '',
+                    total: searchParams.get('total') || ''
+                };
+
+                let parsedCustomData = savedPayload;
+                const rawData = searchParams.get('data');
+                if (!parsedCustomData && rawData) {
+                    try {
+                        parsedCustomData = JSON.parse(decodeURIComponent(rawData));
+                    } catch (parseErr) {
+                        try {
+                            parsedCustomData = JSON.parse(rawData);
+                        } catch (_) {
+                            parsedCustomData = null;
+                        }
+                    }
+                }
+
+                const payloadForWa = parsedCustomData || {
+                    orderType: 'food_order',
+                    orderId: paymentMeta.order_id,
+                    customerName: '',
+                    customerPhone: '',
+                    fulfillment: 'delivery',
+                    deliveryAddress: '',
+                    items: []
+                };
+
+                try {
+                    sessionStorage.removeItem(PENDING_WIPAY_STORAGE_KEY);
+                } catch (_) {}
+
+                const messageText = buildOrderWhatsAppMessage(payloadForWa, paymentMeta);
+                window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}`);
+                redirectToCustomerWhatsApp(messageText);
+            } else if (status === 'failed' || status === 'error') {
+                const msg = searchParams.get('message') || 'Your WiPay payment was not completed. Please try again.';
+                window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}`);
+                alert(msg);
             }
         }
 
@@ -1107,15 +1285,18 @@
             const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Redirecting to NCB Checkout...</span>';
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Redirecting to WiPay Checkout...</span>';
             }
 
+            const orderId = `EVT_${Date.now()}`;
+
             try {
-                const res = await fetch(`${NCB_RENDER_API_BASE}/api/ncb/create-payment`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                await startWiPayCheckout({
+                    orderId,
+                    totalJmd: 45000,
+                    metadata: {
                         orderType: 'event_deposit',
+                        orderId,
                         amountJmd: 45000,
                         eventType,
                         customerName: name,
@@ -1123,16 +1304,11 @@
                         eventDate: date,
                         estimatedGuests: Number(guests),
                         packageName: 'Space Rental Only (JMD $45,000)',
-                        whatsappNumber: '18768668789'
-                    })
+                        whatsappNumber: RESTAURANT_WHATSAPP_NUMBER
+                    }
                 });
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.error || 'Unable to start NCB payment session.');
-                }
-                redirectToNCBCheckout(data);
             } catch (err) {
-                alert(err.message || 'Unable to connect to NCB Payment Gateway. Please try again.');
+                alert(err.message || 'Unable to connect to WiPay Payment Gateway. Please try again.');
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalBtnHtml;
@@ -1552,7 +1728,7 @@
 
             let total = 0;
             cart.forEach((item, index) => {
-                total += parseFloat(item.price.replace('$', '').replace(',', ''));
+                total += parsePriceNumber(item.price);
                 const safeTitle = escapeHTML(item.title);
                 const safePrice = escapeHTML(item.price);
                 cartContainer.innerHTML += `
@@ -1582,7 +1758,7 @@
             }
         }
 
-        async function proceedToNCB() {
+        async function proceedToWiPay() {
             if (cart.length === 0) {
                 alert('Your order is empty!');
                 return;
@@ -1591,7 +1767,7 @@
             const customerName = document.getElementById('customer-name').value.trim();
             const phone = document.getElementById('customer-phone').value.trim();
             const location = document.getElementById('customer-location').value.trim();
-            const payBtn = document.querySelector('#cart-drawer button[onclick="proceedToNCB()"]');
+            const payBtn = document.querySelector('#cart-drawer button[onclick="proceedToWiPay()"]');
 
             if (!customerName) {
                 alert('Please enter your name.');
@@ -1611,33 +1787,41 @@
                 return;
             }
 
+            const totalJmd = cart.reduce((sum, item) => sum + parsePriceNumber(item.price), 0);
+            if (totalJmd <= 0) {
+                alert('Order total must be greater than $0.');
+                return;
+            }
+
             const originalText = payBtn ? payBtn.innerText : 'Pay';
             if (payBtn) {
                 payBtn.disabled = true;
-                payBtn.innerText = 'Redirecting to NCB Checkout...';
+                payBtn.innerText = 'Redirecting to WiPay Checkout...';
             }
 
+            const orderId = `ORD_${Date.now()}`;
+            const compactItems = cart.map(item => ({
+                title: item.title,
+                price: item.price
+            }));
+
             try {
-                const res = await fetch(`${NCB_RENDER_API_BASE}/api/ncb/create-payment`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                await startWiPayCheckout({
+                    orderId,
+                    totalJmd,
+                    metadata: {
                         orderType: 'food_order',
+                        orderId,
                         fulfillment: currentFulfillment,
                         customerName,
                         customerPhone: phone,
                         deliveryAddress: currentFulfillment === 'delivery' ? location : 'Pickup at Restaurant',
-                        items: cart,
-                        whatsappNumber: '18768668789'
-                    })
+                        items: compactItems,
+                        whatsappNumber: RESTAURANT_WHATSAPP_NUMBER
+                    }
                 });
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.error || 'Unable to start NCB payment session.');
-                }
-                redirectToNCBCheckout(data);
             } catch (err) {
-                alert(err.message || 'Unable to connect to NCB Payment Gateway. Please try again.');
+                alert(err.message || 'Unable to connect to WiPay Payment Gateway. Please try again.');
                 if (payBtn) {
                     payBtn.disabled = false;
                     payBtn.innerText = originalText;
@@ -1738,8 +1922,8 @@
             if (q.includes('book') || q.includes('table') || q.includes('reserv')) {
                 return "Tap 'Book a Table' in the bottom bar or open the Interactive Reservation Book under 'Book a Dining Table' to pick your date, time slot, and party size.";
             }
-            if (q.includes('deliver') || q.includes('pickup') || q.includes('takeout') || q.includes('pay') || q.includes('ncb')) {
-                return "We offer Dining, Outdoor Dining, Takeout, Delivery, and Pickup. Add items to your order drawer, choose Delivery or Pickup, and check out via NCB.";
+            if (q.includes('deliver') || q.includes('pickup') || q.includes('takeout') || q.includes('pay') || q.includes('wipay')) {
+                return "We offer Dining, Outdoor Dining, Takeout, Delivery, and Pickup. Add items to your order drawer, choose Delivery or Pickup, and check out via WiPay.";
             }
             if (q.includes('special') || q.includes('menu') || q.includes('food') || q.includes('platter') || q.includes('oxtail') || q.includes('fish') || q.includes('goat') || q.includes('cocktail') || q.includes('drink')) {
                 const titles = menuItems.slice(0, 6).map(m => `${m.title} (${m.price})`).join(', ');
@@ -1773,6 +1957,7 @@
             askFaqQuestion(text);
         }
 
+        checkWiPayReturnAndRedirectToWhatsApp();
         initFaqChat();
         fetchData();
     </script>

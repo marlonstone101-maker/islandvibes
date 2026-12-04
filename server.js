@@ -7,9 +7,13 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const POWERTRANZ_ID = process.env.POWERTRANZ_ID || '';
-const POWERTRANZ_PASSWORD = process.env.POWERTRANZ_PASSWORD || '';
-const POWERTRANZ_API_URL = (process.env.POWERTRANZ_API_URL || 'https://staging.ptranz.com').replace(/\/+$/, '');
+const WIPAY_ACCOUNT_NUMBER = process.env.WIPAY_ACCOUNT_NUMBER || '';
+const WIPAY_API_KEY = process.env.WIPAY_API_KEY || '';
+const WIPAY_ENVIRONMENT = (process.env.WIPAY_ENVIRONMENT || 'sandbox').toLowerCase();
+const WIPAY_FEE_STRUCTURE = process.env.WIPAY_FEE_STRUCTURE || 'customer_pay';
+const WIPAY_API_URL = (
+    process.env.WIPAY_API_URL || 'https://jm.wipayfinancial.com/plugins/payments/request'
+).replace(/\/+$/, '');
 const APP_BASE_URL = (process.env.APP_BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const DEFAULT_WHATSAPP_NUMBER = '18768668798';
 
@@ -33,8 +37,9 @@ function parsePriceToNumber(priceValue) {
     return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function buildWhatsAppRedirectUrl(order) {
+function buildWhatsAppRedirectUrl(order, paymentMeta = {}) {
     const waNumber = (order.whatsappNumber || DEFAULT_WHATSAPP_NUMBER).replace(/\D/g, '') || DEFAULT_WHATSAPP_NUMBER;
+    const txRef = paymentMeta.transactionId || order.transactionId || order.orderId;
     let text = '';
 
     if (order.orderType === 'event_deposit') {
@@ -46,7 +51,10 @@ function buildWhatsAppRedirectUrl(order) {
         text += `*Estimated Guests:* ${order.estimatedGuests || ''}\n\n`;
         text += `*Package:* ${order.packageName || 'Space Rental Only (JMD $45,000)'}\n`;
         text += `*Order Ref:* ${order.orderId}\n`;
-        text += `*Payment Status: Paid via NCB*`;
+        if (txRef && txRef !== order.orderId) {
+            text += `*WiPay Transaction ID:* ${txRef}\n`;
+        }
+        text += `*Payment Status: Paid via WiPay*`;
     } else {
         text = `Hello Island Vibe Seafood, I would like to place an order:\n`;
         text += `*Fulfillment:* ${(order.fulfillment || 'delivery').toUpperCase()}\n`;
@@ -64,17 +72,40 @@ function buildWhatsAppRedirectUrl(order) {
 
         text += `\n*Total:* JMD $${Number(order.amountJmd || 0).toLocaleString()}\n`;
         text += `*Order Ref:* ${order.orderId}\n`;
-        text += `*Payment Status: Paid via NCB*`;
+        if (txRef && txRef !== order.orderId) {
+            text += `*WiPay Transaction ID:* ${txRef}\n`;
+        }
+        text += `*Payment Status: Paid via WiPay*`;
     }
 
     return `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
 }
-// Create NCB / PowerTranz Hosted Payment Session
-app.post('/api/ncb/create-payment', async (req, res) => {
+
+function verifyWiPayHash(payload) {
+    if (!WIPAY_API_KEY || !payload || !payload.hash) {
+        return true;
+    }
+    const transactionId = String(payload.transaction_id || '');
+    const total = String(payload.total || '');
+    const expectedMd5 = crypto
+        .createHash('md5')
+        .update(`${transactionId}${total}${WIPAY_API_KEY}`)
+        .digest('hex');
+    const expectedSha256 = crypto
+        .createHash('sha256')
+        .update(`${transactionId}${total}${WIPAY_API_KEY}`)
+        .digest('hex');
+
+    const providedHash = String(payload.hash).toLowerCase();
+    return providedHash === expectedMd5.toLowerCase() || providedHash === expectedSha256.toLowerCase();
+}
+
+// Create WiPay Hosted Checkout Session
+async function handleCreateWiPayPayment(req, res) {
     try {
-        if (!POWERTRANZ_ID || !POWERTRANZ_PASSWORD) {
+        if (!WIPAY_ACCOUNT_NUMBER) {
             return res.status(500).json({
-                error: 'NCB / PowerTranz credentials are not configured on the server.'
+                error: 'WiPay account number is not configured on the server.'
             });
         }
 
@@ -110,7 +141,7 @@ app.post('/api/ncb/create-payment', async (req, res) => {
         }
 
         const orderId = `IVS-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-        const callbackUrl = `${APP_BASE_URL}/api/ncb/callback?orderId=${encodeURIComponent(orderId)}`;
+        const responseUrl = `${APP_BASE_URL}/api/wipay/callback?orderId=${encodeURIComponent(orderId)}`;
 
         const orderRecord = {
             orderId,
@@ -131,145 +162,153 @@ app.post('/api/ncb/create-payment', async (req, res) => {
 
         pendingOrders.set(orderId, orderRecord);
 
-        const cleanPhone = String(customerPhone || '').replace(/\D/g, '');
-const nameParts = String(customerName || '').trim().split(/\s+/).filter(Boolean);
-const firstName = nameParts[0] || 'Customer';
-const lastName = nameParts.slice(1).join(' ') || 'Order';
+        const wiPayParams = new URLSearchParams();
+        wiPayParams.append('account_number', WIPAY_ACCOUNT_NUMBER);
+        wiPayParams.append('country_code', 'JM');
+        wiPayParams.append('currency', 'JMD');
+        wiPayParams.append('environment', WIPAY_ENVIRONMENT);
+        wiPayParams.append('fee_structure', WIPAY_FEE_STRUCTURE);
+        wiPayParams.append('method', 'credit_card');
+        wiPayParams.append('order_id', orderId);
+        wiPayParams.append('origin', 'Island Vibe Seafood');
+        wiPayParams.append('response_url', responseUrl);
+        wiPayParams.append('total', Number(amountJmd).toFixed(2));
+        wiPayParams.append(
+            'data',
+            JSON.stringify({
+                orderId,
+                orderType,
+                customerName,
+                customerPhone
+            })
+        );
 
-const powerTranzPayload = {
-    TransactionIdentifier: crypto.randomUUID(),
-    TotalAmount: Number(amountJmd.toFixed(2)),
-    CurrencyCode: '388', // JMD
-    ThreeDSecure: true,
-    Source: {},
-    OrderIdentifier: orderId,
-    BillingAddress: {
-        FirstName: firstName,
-        LastName: lastName,
-        PhoneNumber: cleanPhone
-    },
-    ExtendedData: {
-        ThreeDSecure: {
-            ChallengeWindowSize: 4,
-            ChallengeIndicator: '01'
-        },
-        MerchantResponseUrl: callbackUrl,
-        HostedPage: {
-            PageSet: process.env.POWERTRANZ_PAGE_SET || 'HPPTest',
-            PageName: process.env.POWERTRANZ_PAGE_NAME || 'HPPTest'
-        }
-    }
-};
-
-        const ptResponse = await fetch(`${POWERTRANZ_API_URL}/Api/spi/Sale`, {
+        const wpResponse = await fetch(WIPAY_API_URL, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'PowerTranz-PowerTranzId': POWERTRANZ_ID,
-                'PowerTranz-PowerTranzPassword': POWERTRANZ_PASSWORD
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded'
             },
-            body: JSON.stringify(powerTranzPayload)
+            body: wiPayParams.toString(),
+            redirect: 'follow'
         });
 
-        const ptData = await ptResponse.json().catch(() => ({}));
-        console.log('PowerTranz Sale Response:', ptResponse.status, JSON.stringify(ptData));
+        if (wpResponse.redirected && wpResponse.url) {
+            return res.json({ orderId, redirectUrl: wpResponse.url });
+        }
 
-        if (!ptResponse.ok) {
+        const contentType = wpResponse.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+            const wpData = await wpResponse.json().catch(() => ({}));
+            console.log('WiPay Checkout Response:', wpResponse.status, JSON.stringify(wpData));
+
+            if (!wpResponse.ok) {
+                return res.status(502).json({
+                    error: wpData.message || wpData.error || 'Failed to initialize WiPay payment session.'
+                });
+            }
+
+            if (wpData.url || wpData.redirectUrl) {
+                return res.json({ orderId, redirectUrl: wpData.url || wpData.redirectUrl });
+            }
+
+            if (wpData.redirectHtml || wpData.formHtml) {
+                const htmlForm = wpData.redirectHtml || wpData.formHtml;
+                return res.json({ orderId, redirectData: htmlForm, redirectHtml: htmlForm });
+            }
+
+            return res.status(400).json({
+                error: wpData.message || 'WiPay payment URL was not returned.'
+            });
+        }
+
+        const responseText = await wpResponse.text();
+        if (!wpResponse.ok) {
             return res.status(502).json({
-                error: ptData.ResponseMessage || 'Failed to initialize NCB payment session.'
+                error: 'Failed to initialize WiPay payment session.'
             });
         }
 
-        const redirectForm = ptData.RedirectData || ptData.RedirectHtml;
-if (redirectForm) {
-    return res.json({ orderId, redirectData: redirectForm, redirectHtml: redirectForm });
-}
-        if (ptData.RedirectUrl) {
-            return res.json({ orderId, redirectUrl: ptData.RedirectUrl });
-        }
-
-        if (ptData.IsoResponseCode === '00' || ptData.Approved === true) {
-            orderRecord.status = 'paid';
-            pendingOrders.delete(orderId);
-            return res.json({
-                orderId,
-                redirectUrl: buildWhatsAppRedirectUrl(orderRecord)
-            });
+        if (responseText && responseText.includes('<form')) {
+            return res.json({ orderId, redirectData: responseText, redirectHtml: responseText });
         }
 
         return res.status(400).json({
-            error: ptData.ResponseMessage || 'Payment could not be initiated.'
+            error: 'Unexpected response from WiPay payment gateway.'
         });
     } catch (err) {
-        console.error('Error in /api/ncb/create-payment:', err);
-        return res.status(500).json({ error: 'Server error creating NCB payment.' });
+        console.error('Error in /api/wipay/create-payment:', err);
+        return res.status(500).json({ error: 'Server error creating WiPay payment.' });
     }
-});
+}
 
-// NCB / PowerTranz Payment Callback & Return Handler
-async function handleNcbCallback(req, res) {
+// WiPay Payment Callback & Return Handler
+async function handleWiPayCallback(req, res) {
     try {
-        const rawPayload = { ...(req.query || {}), ...(req.body || {}) };
-        let parsedResponse = {};
-        if (typeof rawPayload.Response === 'string') {
+        const payload = { ...(req.query || {}), ...(req.body || {}) };
+        console.log('WiPay Callback Payload:', JSON.stringify(payload));
+
+        let customData = {};
+        if (typeof payload.data === 'string' && payload.data.trim()) {
             try {
-                parsedResponse = JSON.parse(rawPayload.Response);
+                customData = JSON.parse(payload.data);
             } catch (_) {}
-        } else if (rawPayload.Response && typeof rawPayload.Response === 'object') {
-            parsedResponse = rawPayload.Response;
+        } else if (payload.data && typeof payload.data === 'object') {
+            customData = payload.data;
         }
 
-        const payload = { ...rawPayload, ...parsedResponse };
-        console.log('PowerTranz Callback Payload:', JSON.stringify(payload));
+        const orderId = String(
+            payload.orderId || payload.order_id || customData.orderId || ''
+        ).trim();
+        const transactionId = String(payload.transaction_id || '').trim();
+        const status = String(payload.status || '').toLowerCase();
 
-        const orderId = String(payload.orderId || payload.OrderIdentifier || '').trim();
         const order = pendingOrders.get(orderId) || {
-            orderId: orderId || 'NCB-ORDER',
-            orderType: 'food_order',
-            amountJmd: parsePriceToNumber(payload.TotalAmount),
+            orderId: orderId || 'WIPAY-ORDER',
+            orderType: customData.orderType || 'food_order',
+            customerName: customData.customerName || '',
+            customerPhone: customData.customerPhone || '',
+            amountJmd: parsePriceToNumber(payload.total),
             whatsappNumber: DEFAULT_WHATSAPP_NUMBER
         };
 
-        // If a SpiToken is returned from 3DS/HPP challenge, complete/verify payment with /spi/payment
-        const spiToken = payload.SpiToken || payload.spiToken;
-        let finalTxn = payload;
-        if (spiToken && POWERTRANZ_ID && POWERTRANZ_PASSWORD) {
-            const settleRes = await fetch(`${POWERTRANZ_API_URL}/Api/spi/payment`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(String(spiToken))
-            });
-            const settleData = await settleRes.json().catch(() => null);
-            console.log('PowerTranz /Api/spi/payment response:', settleRes.status, JSON.stringify(settleData));
-            if (settleData && typeof settleData === 'object') {
-                finalTxn = { ...payload, ...settleData };
-            }
-        }
-
-        const approved = finalTxn.IsoResponseCode === '00' || finalTxn.Approved === true;
+        const hashValid = verifyWiPayHash(payload);
+        const approved = (status === 'success' || status === 'approved' || status === 'paid') && hashValid;
 
         if (approved) {
             order.status = 'paid';
+            if (transactionId) {
+                order.transactionId = transactionId;
+            }
+            if (parsePriceToNumber(payload.total) > 0) {
+                order.amountJmd = parsePriceToNumber(payload.total);
+            }
             pendingOrders.delete(order.orderId);
-            return res.redirect(302, buildWhatsAppRedirectUrl(order));
+            return res.redirect(302, buildWhatsAppRedirectUrl(order, { transactionId }));
         }
 
         order.status = 'declined';
         pendingOrders.set(order.orderId, order);
         const msg = encodeURIComponent(
-            finalTxn.ResponseMessage || 'Your NCB card payment was not approved. Please try again.'
+            !hashValid
+                ? 'WiPay payment signature could not be verified.'
+                : payload.message || 'Your WiPay payment was not completed. Please try again.'
         );
-        return res.redirect(302, `${APP_BASE_URL}/?ncbStatus=failed&message=${msg}`);
+        return res.redirect(302, `${APP_BASE_URL}/?wipayStatus=failed&message=${msg}`);
     } catch (err) {
-        console.error('Error in /api/ncb/callback:', err);
-        return res.redirect(302, `${APP_BASE_URL}/?ncbStatus=error`);
+        console.error('Error in /api/wipay/callback:', err);
+        return res.redirect(302, `${APP_BASE_URL}/?wipayStatus=error`);
     }
 }
 
-app.post('/api/ncb/callback', handleNcbCallback);
-app.get('/api/ncb/callback', handleNcbCallback);
+app.post('/api/wipay/create-payment', handleCreateWiPayPayment);
+app.post('/api/wipay/callback', handleWiPayCallback);
+app.get('/api/wipay/callback', handleWiPayCallback);
+
+// Backward-compatible aliases if any caller still hits /api/ncb/*
+app.post('/api/ncb/create-payment', handleCreateWiPayPayment);
+app.post('/api/ncb/callback', handleWiPayCallback);
+app.get('/api/ncb/callback', handleWiPayCallback);
 
 // API Health Check Route
 app.get('/api/health', (req, res) => {
