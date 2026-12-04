@@ -170,7 +170,7 @@ async function handleCreateWiPayPayment(req, res) {
         wiPayParams.append('fee_structure', WIPAY_FEE_STRUCTURE);
         wiPayParams.append('method', 'credit_card');
         wiPayParams.append('order_id', orderId);
-        wiPayParams.append('origin', 'IslandVibeSeafood');
+        wiPayParams.append('origin', 'IslandVibzSeafood');
         wiPayParams.append('response_url', responseUrl);
         wiPayParams.append('total', Number(amountJmd).toFixed(2));
         wiPayParams.append(
