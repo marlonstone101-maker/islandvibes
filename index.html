@@ -172,6 +172,17 @@
             box-sizing: inherit;
         }
 
+        /* Header Logo Background */
+        .header-logo-bg {
+            background:
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(16, 185, 129, 0.14) 45%, rgba(11, 17, 20, 0.72) 100%),
+                linear-gradient(90deg, rgba(8, 29, 36, 0.45) 0%, rgba(8, 47, 73, 0.78) 50%, rgba(8, 29, 36, 0.45) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
         /* Screenshot-inspired Editorial Band Surfaces using the Website's Palette */
         .band-ivory {
             background: linear-gradient(180deg, #f4f1ea 0%, #ebe6da 100%);
@@ -289,8 +300,8 @@
 </head>
 <body class="bg-islandDark text-islandSand font-sans antialiased relative selection:bg-sky-400 selection:text-islandDark">
 
-    <!-- Top Announcement Bar (Moving Continuous Marquee Ticker with Light Blue Added) -->
-    <div class="bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-sky-400 text-xs sm:text-sm font-bold py-2 overflow-hidden relative z-50 shadow-md w-full">
+    <!-- Top Announcement Bar (Fixed in Place at Top) -->
+    <div class="fixed top-0 left-0 right-0 bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-sky-400 text-xs sm:text-sm font-bold py-2 overflow-hidden z-50 shadow-md w-full">
         <div class="animate-marquee flex items-center space-x-8 whitespace-nowrap">
             <!-- Set 1 -->
             <div class="flex items-center space-x-8">
@@ -320,23 +331,24 @@
     </div>
 
     <!-- Header Section: Logo, Cart Button & Hamburger Button Pinned in Place -->
-    <header class="fixed top-[36px] sm:top-[40px] left-0 right-0 w-full z-40 pointer-events-none">
-        <nav class="w-full bg-transparent px-3 sm:px-6 py-4 flex justify-between items-center max-w-7xl mx-auto">
+    <header class="fixed top-[32px] sm:top-[36px] left-0 right-0 w-full z-40 pointer-events-none">
+        <div class="header-logo-bg absolute inset-0 pointer-events-none"></div>
+        <nav class="relative z-10 w-full bg-transparent px-3 sm:px-6 py-2 sm:py-3 flex justify-between items-center max-w-7xl mx-auto">
             <!-- Left: Hamburger Menu Button (Green, Sky Blue, Yellow, Red Theme) -->
             <div class="flex items-center pointer-events-auto">
-                <button onclick="toggleMobileMenu()" class="text-sky-400 text-2xl sm:text-3xl focus:outline-none p-2 bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 backdrop-blur-md rounded-xl border border-sky-300/40 shadow-lg hover:opacity-90 transition">
+                <button onclick="toggleMobileMenu()" class="text-sky-400 text-xl sm:text-2xl focus:outline-none p-2 bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 backdrop-blur-md rounded-xl border border-sky-300/40 shadow-lg hover:opacity-90 transition">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
 
             <!-- Center: Logo -->
             <div class="flex items-center pointer-events-auto">
-                <a href="#home" onclick="jumpToSection(event, 'home')"><img src="logo.png" alt="Island Vibe Seafood Logo" class="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full border border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.5)]"></a>
+                <a href="#home" onclick="jumpToSection(event, 'home')" class="p-1 rounded-full bg-islandDark/75 border border-sky-400/50 shadow-[0_0_24px_rgba(56,189,248,0.45)]"><img src="logo.png" alt="Island Vibe Seafood Logo" class="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full border border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.5)]"></a>
             </div>
 
             <!-- Right: Cart Button (Green, Sky Blue, Yellow, Red Theme) -->
             <div class="flex items-center pointer-events-auto">
-                <button onclick="toggleCartDrawer()" class="relative bg-gradient-to-r from-green-600 via-yellow-500 via-sky-400 to-red-600 text-sky-400 px-3.5 py-2 sm:px-4 rounded-full font-extrabold hover:opacity-90 transition flex items-center space-x-2 shadow-lg shadow-sky-500/20 text-sm sm:text-base">
+                <button onclick="toggleCartDrawer()" class="relative bg-gradient-to-r from-green-600 via-yellow-500 via-sky-400 to-red-600 text-sky-400 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-extrabold hover:opacity-90 transition flex items-center space-x-2 shadow-lg shadow-sky-500/20 text-sm sm:text-base">
                     <i class="fa-solid fa-utensils"></i>
                     <span id="cart-count">0</span>
                 </button>
@@ -370,7 +382,7 @@
     </div>
 
     <!-- Hero Section with Video Background & 3D Flipping Logo -->
-    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden py-20 px-4 sm:px-6 w-full">
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-28 sm:pt-32 pb-16 px-4 sm:px-6 w-full">
         <!-- Hero Background Video -->
         <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover z-0 opacity-80">
             <source src="video1.mp4" type="video/mp4">
@@ -380,8 +392,8 @@
         <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-islandDark/95 z-10"></div>
 
         <div class="relative z-20 text-center max-w-3xl mx-auto flex flex-col items-center w-full">
-            <div class="perspective-container mb-6 sm:mb-8">
-                <img src="logo.png" alt="Island Vibz Logo 3D" class="flip-logo w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-contain drop-shadow-[0_20px_40px_rgba(56,189,248,0.7)]">
+            <div class="perspective-container mt-3 sm:mt-4 mb-5 sm:mb-7">
+                <img src="logo.png" alt="Island Vibz Logo 3D" class="flip-logo w-48 h-48 sm:w-72 sm:h-72 md:w-96 md:h-96 object-contain drop-shadow-[0_20px_40px_rgba(56,189,248,0.7)]">
             </div>
             <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-4 leading-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">Welcome to <span class="text-sky-400">Island Vibz Seafood</span></h1>
             <p class="text-base sm:text-lg md:text-xl text-islandSand mb-8 max-w-xl px-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">Experience authentic coastal cuisine, refreshing island drinks, and vibrant dining.</p>
@@ -621,21 +633,21 @@
         </div>
     </section>
 
-    <!-- EXPERIENCE ISLAND VIBEZ SEAFOOD VIDEO SECTION (KEPT WITH SCREENSHOT BANNER FRAMING) -->
+    <!-- EXPERIENCE ISLAND VIBEZ SEAFOOD VIDEO SECTION (FULL VIDEO IN SCREENSHOT-STYLE STORY FRAME) -->
     <section class="relative py-16 sm:py-14 px-4 sm:px-6 w-full bg-gradient-to-b from-[#0b1114] via-[#0b1f24] to-[#0b1114] overflow-hidden border-b border-sky-500/30">
-        <div class="max-w-5xl mx-auto relative z-10">
+        <div class="max-w-5xl mx-auto relative z-10 flex flex-col items-center">
             <div class="text-center mb-6 sm:mb-7">
                 <span class="font-script text-3xl sm:text-4xl text-yellow-400 block leading-none">Vibe Showcase</span>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1 mb-2">Experience Island Vibz Seafood</h2>
                 <p class="text-islandSand/80 text-sm sm:text-base max-w-xl mx-auto">Take a quick cinematic look at our atmosphere, drinks, and culinary craftsmanship.</p>
             </div>
             
-            <div class="relative rounded-3xl overflow-hidden border-2 border-sky-400/60 shadow-[0_20px_50px_rgba(56,189,248,0.28)] bg-black aspect-[4/3] sm:aspect-video min-h-[270px] sm:min-h-0 flex items-center justify-center p-1 sm:p-0">
-                <video autoplay muted loop playsinline class="w-full h-full object-cover object-top sm:object-[50%_20%] rounded-[20px] sm:rounded-none">
+            <div class="relative w-full max-w-[340px] sm:max-w-[380px] aspect-[9/16] rounded-3xl overflow-hidden border-2 border-sky-400/60 shadow-[0_20px_50px_rgba(56,189,248,0.28)] bg-black flex items-center justify-center p-1.5">
+                <video autoplay muted loop playsinline class="w-full h-full object-contain rounded-[20px] bg-black">
                     <source src="video2.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/15 pointer-events-none flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2.5 sm:gap-4 p-3.5 sm:p-6">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/15 pointer-events-none flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2.5 sm:gap-3 p-3.5 sm:p-5">
                     <span class="bg-black/75 backdrop-blur-md border border-sky-400/45 text-sky-300 text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 inline-flex items-center">
                         <i class="fa-solid fa-play mr-1.5 text-yellow-400"></i> Live Lounge &amp; Kitchen
                     </span>
