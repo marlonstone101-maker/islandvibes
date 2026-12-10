@@ -278,12 +278,14 @@
         /* Mobile Sideways Menu Slide & Frameless Mobile Card Styling */
         @media (max-width: 639px) {
             #menu-grid {
-                display: flex;
-                flex-direction: row;
+                display: grid;
+                grid-auto-flow: column;
+                grid-template-rows: repeat(2, auto);
+                grid-auto-columns: minmax(46vw, 1fr);
                 overflow-x: auto;
                 scroll-snap-type: x mandatory;
                 -webkit-overflow-scrolling: touch;
-                gap: 1rem;
+                gap: 0.75rem;
                 padding-bottom: 0.5rem;
                 scrollbar-width: none;
             }
@@ -291,15 +293,16 @@
                 display: none;
             }
             #menu-grid > .menu-watermark {
-                flex: 0 0 88vw;
-                max-width: 88vw;
-                scroll-snap-align: center;
+                flex: initial;
+                max-width: none;
+                scroll-snap-align: start;
                 background: transparent;
                 border: none;
                 box-shadow: none;
                 backdrop-filter: none;
                 -webkit-backdrop-filter: none;
-                padding: 0.75rem 0.25rem;
+                padding: 0.5rem 0.25rem;
+                gap: 0.5rem;
             }
             #menu-grid > .menu-watermark::after {
                 opacity: 0.08;
