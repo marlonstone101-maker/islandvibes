@@ -275,40 +275,6 @@
             z-index: 1;
         }
 
-        /* Mobile Sideways Menu Slide & Frameless Mobile Card Styling */
-        @media (max-width: 639px) {
-            #menu-grid {
-                display: grid;
-                grid-auto-flow: column;
-                grid-template-rows: repeat(2, auto);
-                grid-auto-columns: minmax(46vw, 1fr);
-                overflow-x: auto;
-                scroll-snap-type: x mandatory;
-                -webkit-overflow-scrolling: touch;
-                gap: 0.75rem;
-                padding-bottom: 0.5rem;
-                scrollbar-width: none;
-            }
-            #menu-grid::-webkit-scrollbar {
-                display: none;
-            }
-            #menu-grid > .menu-watermark {
-                flex: initial;
-                max-width: none;
-                scroll-snap-align: start;
-                background: transparent;
-                border: none;
-                box-shadow: none;
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-                padding: 0.5rem 0.25rem;
-                gap: 0.5rem;
-            }
-            #menu-grid > .menu-watermark::after {
-                opacity: 0.08;
-            }
-        }
-
         /* Wave & Bubbles Animation */
         @keyframes waveFloat {
             0%, 100% { transform: translateY(0px) scale(1); opacity: 0.15; }
@@ -670,7 +636,7 @@
             </div>
 
             <!-- Alternating Plate + Title/Rule/Subtitle Replica Grid -->
-            <div id="menu-grid" class="sm:space-y-12 w-full"></div>
+            <div id="menu-grid" class="space-y-12 w-full"></div>
         </div>
     </section>
 
@@ -826,14 +792,14 @@
                 <div class="bg-sky-500/10 border border-sky-500/30 p-4 sm:p-5 rounded-2xl text-sm sm:text-base text-islandSand space-y-2">
                     <div class="flex justify-between items-center font-bold text-white border-b border-sky-500/20 pb-2">
                         <span id="display-event-title" class="text-sky-400 text-lg">Event Space Rental</span>
-                        <span class="bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-islandDark px-3 py-1 rounded-full text-xs font-extrabold">JMD $45,000 (Space Only)</span>
+                        <span class="bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-islandDark px-3 py-1 rounded-full text-xs font-extrabold">JMD $22,500 Deposit (50% of $45,000)</span>
                     </div>
                     <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-xs sm:text-sm">
                         <li><i class="fa-solid fa-check text-green-400 mr-2"></i> Your Own Private Space</li>
                         <li><i class="fa-solid fa-check text-sky-400 mr-2"></i> One Bar Included</li>
                         <li><i class="fa-solid fa-check text-red-400 mr-2"></i> Fully Air-Conditioned</li>
                     </ul>
-                    <p class="text-xs text-islandCoral/90 italic pt-1">* Note: Food, drinks, and decor are not included in the space rental fee.</p>
+                    <p class="text-xs text-islandCoral/90 italic pt-1">* Note: Food, drinks, and decor are not included in the space rental fee. Only 50% deposit (JMD $22,500) is charged now via WiPay.</p>
                 </div>
 
                 <form id="event-booking-form" onsubmit="handleEventBooking(event)" class="space-y-4">
@@ -858,7 +824,7 @@
                         </div>
                     </div>
                     <button type="submit" class="w-full bg-gradient-to-r from-green-500 via-sky-400 via-yellow-400 to-red-500 text-islandDark py-3.5 rounded-xl font-extrabold hover:opacity-95 transition shadow-lg shadow-sky-500/30 text-base flex items-center justify-center space-x-2">
-                        <i class="fa-solid fa-lock"></i> <span>Pay Deposit & Book Event Space</span>
+                        <i class="fa-solid fa-lock"></i> <span>Pay 50% Deposit (JMD $22,500) & Book Event Space</span>
                     </button>
                 </form>
             </div>
@@ -1284,15 +1250,16 @@
         function buildOrderWhatsAppMessage(payload, paymentMeta = {}) {
             const txId = paymentMeta.transaction_id || paymentMeta.order_id || payload.orderId || '';
             if (payload.orderType === 'event_deposit') {
+                const depositPaid = Number(payload.amountJmd || 22500);
                 let text = `Hello Island Vibe Seafood, my WiPay event space deposit is paid! Here are my booking details:%0A%0A`;
                 text += `*Order / Tx ID:* ${encodeURIComponent(txId)}%0A`;
                 text += `*Event Type:* ${encodeURIComponent(payload.eventType || '')}%0A`;
-                text += `*Package:* ${encodeURIComponent(payload.packageName || 'Space Rental Only (JMD $45,000)')}%0A`;
+                text += `*Package:* ${encodeURIComponent(payload.packageName || '50% Deposit - Space Rental Only (JMD $22,500 of $45,000)')}%0A`;
                 text += `*Full Name:* ${encodeURIComponent(payload.customerName || '')}%0A`;
                 text += `*Phone Number:* ${encodeURIComponent(payload.customerPhone || '')}%0A`;
                 text += `*Event Date:* ${encodeURIComponent(payload.eventDate || '')}%0A`;
                 text += `*Estimated Guests:* ${encodeURIComponent(payload.estimatedGuests || '')}%0A`;
-                text += `*Amount Paid:* JMD $${Number(payload.amountJmd || 45000).toLocaleString()}%0A%0A`;
+                text += `*Deposit Paid:* JMD $${depositPaid.toLocaleString()}%0A%0A`;
                 text += `Please confirm my event booking!`;
                 return text;
             }
@@ -1549,6 +1516,9 @@
                 return;
             }
 
+            const fullRentalFee = 45000;
+            const depositAmount = fullRentalFee / 2;
+
             const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
             if (submitBtn) {
                 submitBtn.disabled = true;
@@ -1560,17 +1530,18 @@
             try {
                 await startWiPayCheckout({
                     orderId,
-                    totalJmd: 45000,
+                    totalJmd: depositAmount,
                     metadata: {
                         orderType: 'event_deposit',
                         orderId,
-                        amountJmd: 45000,
+                        fullRentalJmd: fullRentalFee,
+                        amountJmd: depositAmount,
                         eventType,
                         customerName: name,
                         customerPhone: phone,
                         eventDate: date,
                         estimatedGuests: Number(guests),
-                        packageName: 'Space Rental Only (JMD $45,000)',
+                        packageName: '50% Deposit - Space Rental Only (JMD $22,500 of $45,000)',
                         whatsappNumber: RESTAURANT_WHATSAPP_NUMBER
                     }
                 });
@@ -1676,7 +1647,7 @@
 
             if (displayItems.length === 0) {
                 menuGrid.innerHTML = `
-                    <div class="text-center py-12 px-4 bg-black/50 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-xl w-full">
+                    <div class="text-center py-12 px-4 w-full">
                         <p class="text-islandSand/80 text-base">No items available in this category right now. Check back soon!</p>
                     </div>
                 `;
@@ -1691,22 +1662,25 @@
 
                     const plateBlock = `
                         <div class="flex justify-center items-center shrink-0">
-                            <div class="w-40 h-40 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full overflow-hidden border-2 border-sky-400/55 shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_24px_rgba(56,189,248,0.22)] bg-black/60">
+                            <div class="w-36 h-36 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full overflow-hidden border-2 border-sky-400/55 shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_24px_rgba(56,189,248,0.22)] bg-black/60">
                                 <img src="${safeImg}" alt="${safeTitle}" class="w-full h-full object-cover">
                             </div>
                         </div>
                     `;
 
                     const infoBlock = `
-                        <div class="flex-1 w-full min-w-0 ${isPlateRight ? 'text-center sm:text-right' : 'text-center sm:text-left'}">
-                            <div class="flex flex-col ${isPlateRight ? 'sm:flex-row-reverse' : 'sm:flex-row'} items-center gap-2 sm:gap-4 mb-2">
-                                <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight shrink-0">${safeTitle}</h3>
+                        <div class="flex-1 w-full min-w-0 text-left ${isPlateRight ? 'sm:text-right' : 'sm:text-left'}">
+                            <div class="flex flex-col sm:flex-row ${isPlateRight ? 'sm:flex-row-reverse' : 'sm:flex-row'} items-start sm:items-center gap-1.5 sm:gap-4 mb-2">
+                                <div class="w-full sm:w-auto flex items-baseline justify-between sm:justify-start gap-3 min-w-0">
+                                    <h3 class="text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug break-words min-w-0 sm:shrink-0">${safeTitle}</h3>
+                                    <span class="sm:hidden text-sky-300 font-extrabold text-base leading-snug whitespace-nowrap shrink-0">${safePrice}</span>
+                                </div>
                                 <span class="hidden sm:block h-[1px] flex-1 bg-gradient-to-r from-yellow-400/75 via-sky-400/60 to-green-400/50"></span>
-                                <span class="text-sky-300 font-extrabold text-base sm:text-xl shrink-0">${safePrice}</span>
+                                <span class="hidden sm:inline text-sky-300 font-extrabold text-base sm:text-xl whitespace-nowrap shrink-0">${safePrice}</span>
                             </div>
-                            <p class="text-islandSand/80 text-xs sm:text-base leading-relaxed mb-4 max-w-xl ${isPlateRight ? 'sm:ml-auto' : 'sm:mr-auto'}">${safeDesc}</p>
-                            <div class="flex ${isPlateRight ? 'justify-center sm:justify-end' : 'justify-center sm:justify-start'}">
-                                <button type="button" onclick="addToCart('${safeId}')" class="bg-sky-500/20 border border-sky-400 text-sky-300 px-5 py-2 sm:py-2.5 rounded-xl font-bold hover:bg-sky-400 hover:text-islandDark transition text-xs sm:text-sm shadow-md">
+                            <p class="text-islandSand/80 text-xs sm:text-base leading-relaxed mb-4 max-w-xl break-words ${isPlateRight ? 'sm:ml-auto' : 'sm:mr-auto'}">${safeDesc}</p>
+                            <div class="flex justify-start ${isPlateRight ? 'sm:justify-end' : 'sm:justify-start'}">
+                                <button type="button" onclick="addToCart('${safeId}')" class="bg-sky-500/20 border border-sky-400 text-sky-300 px-5 py-2 sm:py-2.5 rounded-xl font-bold hover:bg-sky-400 hover:text-islandDark transition text-xs sm:text-sm shadow-md whitespace-nowrap">
                                     Add to Order
                                 </button>
                             </div>
@@ -1714,7 +1688,7 @@
                     `;
 
                     menuGrid.innerHTML += `
-                        <div class="menu-watermark sm:bg-black/45 sm:border sm:border-sky-500/25 rounded-3xl p-5 sm:p-7 sm:shadow-xl sm:backdrop-blur-sm flex flex-col ${isPlateRight ? 'sm:flex-row-reverse' : 'sm:flex-row'} items-center gap-6 sm:gap-10">
+                        <div class="menu-watermark py-3 sm:py-4 flex flex-col sm:flex-row ${isPlateRight ? 'sm:flex-row-reverse' : 'sm:flex-row'} items-center gap-4 sm:gap-10">
                             ${plateBlock}
                             ${infoBlock}
                         </div>
@@ -2195,8 +2169,8 @@
             if (q.includes('location') || q.includes('address') || q.includes('where') || q.includes('direction') || q.includes('map')) {
                 return "You'll find us at 195 Manor Centre, Constant Spring Road, Kingston, Jamaica. Scroll to 'Find Us' for the map and directions.";
             }
-            if (q.includes('event') || q.includes('party') || q.includes('wedding') || q.includes('shower') || q.includes('meeting') || q.includes('venue') || q.includes('45,000')) {
-                return "Our private air-conditioned event lounge includes one bar and is JMD $45,000 for space rental only (food, drinks, and decor are separate). Select an event type in the Event Space section to book.";
+            if (q.includes('event') || q.includes('party') || q.includes('wedding') || q.includes('shower') || q.includes('meeting') || q.includes('venue') || q.includes('45,000') || q.includes('22,500')) {
+                return "Our private air-conditioned event lounge includes one bar and is JMD $45,000 for space rental only (food, drinks, and decor are separate), with a 50% deposit of JMD $22,500 required via WiPay. Select an event type in the Event Space section to book.";
             }
             if (q.includes('book') || q.includes('table') || q.includes('reserv')) {
                 return "Tap 'Book a Table' in the bottom bar or open the Interactive Reservation Book under 'Book a Dining Table' to pick your date, time slot, and party size.";
@@ -2212,7 +2186,7 @@
                 return "You can call us at 876-669-7330 or 876-866-8798, or reach out via WhatsApp from the footer or table booking form.";
             }
 
-            return "I can help with menu categories & specials, hours, 195 Manor Centre / Constant Spring Rd directions, table reservations, delivery/pickup, and JMD $45,000 event space rentals. What would you like to know?";
+            return "I can help with menu categories & specials, hours, 195 Manor Centre / Constant Spring Rd directions, table reservations, delivery/pickup, and event space rentals (JMD $45,000 rental with JMD $22,500 deposit). What would you like to know?";
         }
 
         function askFaqQuestion(questionText) {
