@@ -275,6 +275,37 @@
             z-index: 1;
         }
 
+        /* Mobile Sideways Menu Slide & Frameless Mobile Card Styling */
+        @media (max-width: 639px) {
+            #menu-grid {
+                display: flex;
+                flex-direction: row;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                gap: 1rem;
+                padding-bottom: 0.5rem;
+                scrollbar-width: none;
+            }
+            #menu-grid::-webkit-scrollbar {
+                display: none;
+            }
+            #menu-grid > .menu-watermark {
+                flex: 0 0 88vw;
+                max-width: 88vw;
+                scroll-snap-align: center;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                padding: 0.75rem 0.25rem;
+            }
+            #menu-grid > .menu-watermark::after {
+                opacity: 0.08;
+            }
+        }
+
         /* Wave & Bubbles Animation */
         @keyframes waveFloat {
             0%, 100% { transform: translateY(0px) scale(1); opacity: 0.15; }
@@ -601,8 +632,8 @@
         </div>
     </section>
 
-    <!-- SCREENSHOT-INSPIRED BAND 4: INTERACTIVE MENU & ORDER SECTION (DARK / COLOR BAND) -->
-    <section id="menu" class="py-14 px-3 sm:px-6 relative bg-gradient-to-br from-[#1b3b22] via-[#09323a] via-[#5c4708] to-[#631818] border-y border-sky-500/20 w-full overflow-hidden">
+    <!-- REPLICA OF OUR ISLAND MENU SECTION (DIRECTLY DISPLAYED + ALTERNATING PLATE & RULE LAYOUT) -->
+    <section id="menu" class="py-14 sm:py-16 px-4 sm:px-6 relative bg-gradient-to-br from-[#1b3b22] via-[#09323a] via-[#5c4708] to-[#631818] border-y border-sky-500/20 w-full overflow-hidden">
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sky-500/10 via-yellow-500/10 to-transparent pointer-events-none z-0"></div>
 
         <div class="absolute right-[-40px] sm:right-10 bottom-0 pointer-events-none z-0 opacity-15 animate-sway">
@@ -611,34 +642,32 @@
             </svg>
         </div>
 
-        <div class="max-w-6xl mx-auto relative z-10 w-full">
-            <div class="text-center mb-8">
-                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-2">Our Island Menu</h2>
-                <p class="text-sky-400 text-sm sm:text-base">Tap a category below to explore our signature selections</p>
+        <div class="max-w-5xl mx-auto relative z-10 w-full">
+            <!-- Screenshot-style Header with Horizontal Rules -->
+            <div class="flex items-center justify-center gap-3 sm:gap-5 mb-7 sm:mb-8">
+                <span class="hidden sm:block h-[1px] flex-1 max-w-[140px] bg-gradient-to-r from-transparent via-yellow-400/70 to-sky-400/70"></span>
+                <div class="text-center px-2">
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-wide">Our Island Menu</h2>
+                    <p class="text-sky-300 text-xs sm:text-sm mt-1">Fresh coastal plates, island drinks &amp; cocktails ready to order</p>
+                </div>
+                <span class="hidden sm:block h-[1px] flex-1 max-w-[140px] bg-gradient-to-l from-transparent via-yellow-400/70 to-sky-400/70"></span>
             </div>
 
-            <!-- Category Tabs -->
-            <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-center sm:items-center sm:space-x-6 mb-8 w-full px-1">
-                <button onclick="filterMenuCategory('dinner')" id="tab-dinner" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
+            <!-- Category Tabs (Optional filter; menu is already visible by default) -->
+            <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-center sm:items-center sm:space-x-5 mb-10 w-full">
+                <button type="button" onclick="filterMenuCategory('dinner')" id="tab-dinner" class="card-3d px-2 sm:px-8 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2 text-center">
                     <i class="fa-solid fa-utensils mb-1 sm:mb-0"></i><span>Dinner</span>
                 </button>
-                <button onclick="filterMenuCategory('drinks')" id="tab-drinks" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
+                <button type="button" onclick="filterMenuCategory('drinks')" id="tab-drinks" class="card-3d px-2 sm:px-8 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2 text-center">
                     <i class="fa-solid fa-wine-glass mb-1 sm:mb-0"></i><span>Drinks</span>
                 </button>
-                <button onclick="filterMenuCategory('cocktail')" id="tab-cocktail" class="card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center">
+                <button type="button" onclick="filterMenuCategory('cocktail')" id="tab-cocktail" class="card-3d px-2 sm:px-8 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2 text-center">
                     <i class="fa-solid fa-martini-glass-citrus mb-1 sm:mb-0"></i><span>Cocktails</span>
                 </button>
             </div>
 
-            <div id="menu-grid" class="grid grid-cols-2 gap-3 sm:gap-6 lg:gap-8 w-full">
-                <div class="col-span-2 text-center py-12 px-4 bg-black/40 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-2xl">
-                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-sky-500/10 border border-sky-500/40 flex items-center justify-center text-sky-400 text-2xl shadow-[0_0_20px_rgba(56,189,248,0.3)] animate-bounce">
-                        <i class="fa-solid fa-utensils"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Discover Our Island Flavors</h3>
-                    <p class="text-islandSand/80 text-sm sm:text-base max-w-md mx-auto">Select **Dinner**, **Drinks**, or **Cocktails** above to reveal our delicious offerings and place your order!</p>
-                </div>
-            </div>
+            <!-- Alternating Plate + Title/Rule/Subtitle Replica Grid -->
+            <div id="menu-grid" class="sm:space-y-12 w-full"></div>
         </div>
     </section>
 
@@ -1472,10 +1501,11 @@
             currentSubFilter = subFilter;
             ['dinner', 'drinks', 'cocktail'].forEach(cat => {
                 const btn = document.getElementById(`tab-${cat}`);
+                if (!btn) return;
                 if (cat === category) {
-                    btn.className = "card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark transition shadow-[0_10px_30px_rgba(56,189,248,0.4)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 scale-105 text-center";
+                    btn.className = "card-3d px-2 sm:px-8 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark transition shadow-[0_10px_30px_rgba(56,189,248,0.4)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2 scale-105 text-center";
                 } else {
-                    btn.className = "card-3d px-2 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-lg bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2.5 text-center";
+                    btn.className = "card-3d px-2 sm:px-8 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base bg-black/70 border-2 border-sky-400 text-sky-400 transition shadow-[0_10px_25px_rgba(56,189,248,0.25)] flex flex-col sm:flex-row items-center justify-center sm:space-x-2 text-center";
                 }
             });
             renderMenu();
@@ -1588,10 +1618,10 @@
         const storage = firebase.storage();
 
         let menuItems = [
-            { id: '1', title: 'Island Jerk Chicken Combo', price: '$2,200', desc: 'Served with festival, bammie, and tropical island sauce.', category: 'dinner', imageUrl: 'logo.png' },
-            { id: '2', title: 'Seafood Escovitch Fish', price: '$3,800', desc: 'Fresh catch topped with spicy pickled peppers and onions.', category: 'dinner', imageUrl: 'logo.png' },
-            { id: '3', title: 'Tropical Sunset Cocktail', price: '$1,200', desc: 'Rum, pineapple, orange juice, and a splash of grenadine.', category: 'cocktail', imageUrl: 'logo.png' },
-            { id: '4', title: 'Coconut Curry Shrimp', price: '$3,500', desc: 'Juicy shrimp simmered in rich coconut curry with island spices.', category: 'dinner', imageUrl: 'logo.png' }
+            { id: '1', title: 'Island Jerk Chicken Combo', price: '$2,200', desc: 'Served with festival, bammie, and tropical island sauce.', category: 'dinner', imageUrl: 'image1 cut.jpg' },
+            { id: '2', title: 'Seafood Escovitch Fish', price: '$3,800', desc: 'Fresh catch topped with spicy pickled peppers and onions.', category: 'dinner', imageUrl: 'image2 cut.jpg' },
+            { id: '3', title: 'Tropical Sunset Cocktail', price: '$1,200', desc: 'Rum, pineapple, orange juice, and a splash of grenadine.', category: 'cocktail', imageUrl: 'image7 cut.jpg' },
+            { id: '4', title: 'Coconut Curry Shrimp', price: '$3,500', desc: 'Juicy shrimp simmered in rich coconut curry with island spices.', category: 'dinner', imageUrl: 'image3 cut.jpg' }
         ];
 
         let cart = [];
@@ -1606,6 +1636,7 @@
                         menuItems.push({ id: doc.id, category: 'dinner', ...doc.data() });
                     });
                     syncCategoryImagesFromMenu();
+                    renderMenu();
                 }
             }).catch((error) => {
                 console.log("Error getting menu documents: ", error);
@@ -1631,56 +1662,58 @@
             menuGrid.innerHTML = '';
             if (adminList) adminList.innerHTML = '';
 
-            if (!currentCategory) {
-                menuGrid.innerHTML = `
-                    <div class="col-span-2 text-center py-12 px-4 bg-black/40 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-2xl">
-                        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-sky-500/10 border border-sky-500/40 flex items-center justify-center text-sky-400 text-2xl shadow-[0_0_20px_rgba(56,189,248,0.3)] animate-bounce">
-                            <i class="fa-solid fa-utensils"></i>
-                        </div>
-                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Discover Our Island Flavors</h3>
-                        <p class="text-islandSand/80 text-sm sm:text-base max-w-md mx-auto">Select **Dinner**, **Drinks**, or **Cocktails** above to reveal our delicious offerings and place your order!</p>
-                    </div>
-                `;
-                return;
+            let displayItems = menuItems;
+            if (currentCategory) {
+                const categoryItems = menuItems.filter(item => (item.category || 'dinner') === currentCategory);
+                const subMatched = currentSubFilter
+                    ? categoryItems.filter(item => matchesSubFilter(item, currentSubFilter))
+                    : categoryItems;
+                displayItems = (subMatched.length > 0 || !currentSubFilter) ? subMatched : categoryItems;
             }
 
-            const categoryItems = menuItems.filter(item => (item.category || 'dinner') === currentCategory);
-            let filteredItems = currentSubFilter
-                ? categoryItems.filter(item => matchesSubFilter(item, currentSubFilter))
-                : categoryItems;
-
-            if (filteredItems.length === 0 && currentSubFilter) {
-                filteredItems = categoryItems;
-            }
-
-            if (filteredItems.length === 0) {
+            if (displayItems.length === 0) {
                 menuGrid.innerHTML = `
-                    <div class="col-span-2 text-center py-12 px-4 bg-black/40 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-xl">
+                    <div class="text-center py-12 px-4 bg-black/50 backdrop-blur-md rounded-3xl border border-sky-500/30 shadow-xl w-full">
                         <p class="text-islandSand/80 text-base">No items available in this category right now. Check back soon!</p>
                     </div>
                 `;
             } else {
-                filteredItems.forEach(item => {
+                displayItems.forEach((item, idx) => {
                     const safeTitle = escapeHTML(item.title);
                     const safePrice = escapeHTML(item.price);
                     const safeDesc = escapeHTML(item.desc);
                     const safeImg = escapeHTML(sanitizeImageUrl(item.imageUrl));
                     const safeId = escapeHTML(item.id);
-                    menuGrid.innerHTML += `
-                        <div class="menu-watermark card-3d bg-black/60 border border-sky-500/30 rounded-2xl shadow-xl overflow-hidden flex flex-col justify-between backdrop-blur-sm">
-                            <div class="h-28 sm:h-52 overflow-hidden bg-black/40">
+                    const isPlateRight = idx % 2 === 1;
+
+                    const plateBlock = `
+                        <div class="flex justify-center items-center shrink-0">
+                            <div class="w-40 h-40 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full overflow-hidden border-2 border-sky-400/55 shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_24px_rgba(56,189,248,0.22)] bg-black/60">
                                 <img src="${safeImg}" alt="${safeTitle}" class="w-full h-full object-cover">
                             </div>
-                            <div class="p-3 sm:p-6 flex-1 flex flex-col justify-between">
-                                <div>
-                                    <div class="flex flex-col sm:flex-row justify-between items-start mb-1 sm:mb-2">
-                                        <h3 class="text-sm sm:text-xl font-bold text-white leading-snug">${safeTitle}</h3>
-                                        <span class="text-sky-400 font-bold text-xs sm:text-lg mt-1 sm:mt-0">${safePrice}</span>
-                                    </div>
-                                    <p class="text-islandSand/70 text-xs sm:text-sm mb-4 line-clamp-2">${safeDesc}</p>
-                                </div>
-                                <button onclick="addToCart('${safeId}')" class="w-full bg-sky-500/20 border border-sky-400 text-sky-400 py-2 sm:py-3 rounded-xl font-bold hover:bg-sky-400 hover:text-islandDark transition text-xs sm:text-base">Add to Order</button>
+                        </div>
+                    `;
+
+                    const infoBlock = `
+                        <div class="flex-1 w-full min-w-0 ${isPlateRight ? 'text-center sm:text-right' : 'text-center sm:text-left'}">
+                            <div class="flex flex-col ${isPlateRight ? 'sm:flex-row-reverse' : 'sm:flex-row'} items-center gap-2 sm:gap-4 mb-2">
+                                <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight shrink-0">${safeTitle}</h3>
+                                <span class="hidden sm:block h-[1px] flex-1 bg-gradient-to-r from-yellow-400/75 via-sky-400/60 to-green-400/50"></span>
+                                <span class="text-sky-300 font-extrabold text-base sm:text-xl shrink-0">${safePrice}</span>
                             </div>
+                            <p class="text-islandSand/80 text-xs sm:text-base leading-relaxed mb-4 max-w-xl ${isPlateRight ? 'sm:ml-auto' : 'sm:mr-auto'}">${safeDesc}</p>
+                            <div class="flex ${isPlateRight ? 'justify-center sm:justify-end' : 'justify-center sm:justify-start'}">
+                                <button type="button" onclick="addToCart('${safeId}')" class="bg-sky-500/20 border border-sky-400 text-sky-300 px-5 py-2 sm:py-2.5 rounded-xl font-bold hover:bg-sky-400 hover:text-islandDark transition text-xs sm:text-sm shadow-md">
+                                    Add to Order
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    menuGrid.innerHTML += `
+                        <div class="menu-watermark sm:bg-black/45 sm:border sm:border-sky-500/25 rounded-3xl p-5 sm:p-7 sm:shadow-xl sm:backdrop-blur-sm flex flex-col ${isPlateRight ? 'sm:flex-row-reverse' : 'sm:flex-row'} items-center gap-6 sm:gap-10">
+                            ${plateBlock}
+                            ${infoBlock}
                         </div>
                     `;
                 });
@@ -2202,6 +2235,7 @@
 
         checkWiPayReturnAndRedirectToWhatsApp();
         initFaqChat();
+        renderMenu();
         fetchData();
     </script>
 </body>
