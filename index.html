@@ -314,7 +314,7 @@
         <div class="animate-marquee flex items-center space-x-8 whitespace-nowrap">
             <!-- Set 1 -->
             <div class="flex items-center space-x-8">
-                <span><i class="fa-solid fa-clock mr-1"></i> We're open every day from 2pm-12am</span>
+                <span><i class="fa-solid fa-clock mr-1"></i> We're open every day from 4PM-1AM</span>
                 <span>|</span>
                 <span><i class="fa-solid fa-phone mr-1"></i> Call us: <a href="tel:8766697330" class="hover:underline">876-669-7330</a> | <a href="tel:8768668789" class="hover:underline">876-866-8789</a></span>
                 <span>|</span>
@@ -326,7 +326,7 @@
             </div>
             <!-- Duplicate Set for Seamless Infinite Loop -->
             <div class="flex items-center space-x-8">
-                <span><i class="fa-solid fa-clock mr-1"></i> We're open every day from 2pm-12am</span>
+                <span><i class="fa-solid fa-clock mr-1"></i> We're open every day from 4PM-1AM</span>
                 <span>|</span>
                 <span><i class="fa-solid fa-phone mr-1"></i> Call us: <a href="tel:8766697330" class="hover:underline">876-669-7330</a> | <a href="tel:8768668789" class="hover:underline">876-866-8789</a></span>
                 <span>|</span>
@@ -522,7 +522,7 @@
 
                 <button type="button" onclick="selectCategoryAndScroll('cocktail', 'cocktail')" class="category-tile group flex flex-col items-center focus:outline-none">
                     <div class="category-ring w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden mb-3 bg-islandDark">
-                        <img id="cat-img-cocktail" src="image7 cut.jpg" alt="Island Cocktails" class="w-full h-full object-cover">
+                        <img id="cat-img-cocktail" src="image6 cut.jpg" alt="Island Cocktails" class="w-full h-full object-cover">
                     </div>
                     <span class="text-xs sm:text-sm font-extrabold text-white group-hover:text-sky-300 transition">Island Cocktails</span>
                 </button>
@@ -548,7 +548,7 @@
 
             <div class="lg:col-span-4 min-w-0 space-y-3 text-center lg:text-left">
                 <span class="font-script text-3xl sm:text-4xl text-yellow-400 block leading-none">Island Vibz</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight break-words">We're Open Every Day From 2pm - 12am</h2>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight break-words">We're Open Every Day From 4PM - 1AM</h2>
                 <p class="text-sky-100/85 text-xs sm:text-sm leading-relaxed break-words">
                     Located at <strong class="text-white">195 Manor Centre, Constant Spring Road</strong> in Kingston, Jamaica.
                 </p>
@@ -671,7 +671,7 @@
         <div class="relative z-20 max-w-2xl mx-auto">
             <!-- Closed Book State -->
             <div id="book-cover-state" class="magic-book cursor-pointer relative bg-[#07263b]/80 border border-sky-400/45 p-8 sm:p-12 rounded-3xl shadow-[0_22px_50px_rgba(0,0,0,0.45)] text-center group hover:border-sky-300 transition transform hover:-translate-y-1 overflow-hidden" onclick="openBookingBook()">
-                <img src="image7 cut.jpg" alt="Reservation Book Cover" class="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition duration-500">
+                <img src="image6 cut.jpg" alt="Reservation Book Cover" class="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#041b2c]/95 via-[#082f49]/75 to-[#0c4a6e]/50 z-10"></div>
 
                 <div class="relative z-20 flex flex-col items-center">
@@ -854,8 +854,8 @@
                 <div onclick="openLightbox('image4 cut.jpg')" class="bg-white p-2 rounded-2xl shadow-lg border border-black/10 cursor-pointer transition transform hover:-translate-y-1">
                     <img src="image4 cut.jpg" alt="Gallery 4" class="w-full h-32 sm:h-36 object-cover rounded-xl">
                 </div>
-                <div onclick="openLightbox('image7 cut.jpg')" class="col-span-2 sm:col-span-1 bg-white p-2 rounded-2xl shadow-lg border border-black/10 cursor-pointer transition transform hover:-translate-y-1">
-                    <img src="image7 cut.jpg" alt="Gallery 5" class="w-full h-32 sm:h-36 object-cover rounded-xl">
+                <div onclick="openLightbox('image6 cut.jpg')" class="col-span-2 sm:col-span-1 bg-white p-2 rounded-2xl shadow-lg border border-black/10 cursor-pointer transition transform hover:-translate-y-1">
+                    <img src="image6 cut.jpg" alt="Gallery 5" class="w-full h-32 sm:h-36 object-cover rounded-xl">
                 </div>
             </div>
         </div>
@@ -1010,11 +1010,15 @@
 
     <!-- Meal / Platter Ingredient Customization Modal -->
     <div id="customize-meal-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="closeMealCustomizeModal()">
-        <div class="bg-islandDark w-full max-w-md p-6 rounded-2xl border-2 border-sky-400 shadow-2xl relative" onclick="event.stopPropagation()">
+        <div class="bg-islandDark w-full max-w-md p-6 rounded-2xl border-2 border-sky-400 shadow-2xl relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
             <button onclick="closeMealCustomizeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
             <h3 id="customize-meal-title" class="text-xl font-extrabold text-sky-400 mb-1">Customize Meal</h3>
             <p class="text-xs sm:text-sm text-islandSand/80 mb-4">Uncheck anything you don't want included in your order:</p>
-            <div id="customize-meal-options" class="grid grid-cols-2 gap-2.5 mb-6"></div>
+            <div id="customize-meal-options" class="grid grid-cols-2 gap-2.5 mb-5"></div>
+            <div class="mb-6 pt-3 border-t border-white/10">
+                <p class="text-xs sm:text-sm font-bold text-yellow-400 mb-2">Flavors to choose from:</p>
+                <div id="customize-meal-flavors" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
             <div class="flex space-x-3">
                 <button type="button" onclick="closeMealCustomizeModal()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-black/60 border border-white/20 text-white hover:border-sky-400 transition">Cancel</button>
                 <button type="button" id="confirm-meal-customize-btn" onclick="confirmCustomizedMeal()" class="flex-2 w-full py-2.5 px-4 rounded-xl font-extrabold text-sm bg-gradient-to-r from-green-600 via-sky-400 via-yellow-500 to-red-600 text-islandDark hover:opacity-90 transition shadow-lg">Add to Order</button>
@@ -1138,6 +1142,7 @@
         const PENDING_WIPAY_STORAGE_KEY = "islandVibePendingWiPayOrder";
 
         const defaultPlatterIngredients = ["Lobster", "Shrimp", "Crab", "Egg", "Mussels", "Corn", "Sausage"];
+        const platterFlavorOptions = ["Sweet Chilli", "Hot & Spicy", "Curry", "Garlic", "Nutty"];
         let pendingCustomMealItem = null;
         let currentFulfillment = 'delivery';
         let currentCategory = '';
@@ -1916,7 +1921,9 @@
             pendingCustomMealItem = item;
             document.getElementById('customize-meal-title').innerText = `Customize ${item.title}`;
             const optionsContainer = document.getElementById('customize-meal-options');
+            const flavorsContainer = document.getElementById('customize-meal-flavors');
             optionsContainer.innerHTML = '';
+            flavorsContainer.innerHTML = '';
 
             defaultPlatterIngredients.forEach(ingredient => {
                 const safeIngredient = escapeHTML(ingredient);
@@ -1924,6 +1931,16 @@
                     <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-sky-400 transition text-sm text-white">
                         <input type="checkbox" value="${safeIngredient}" checked class="w-4 h-4 accent-sky-400 rounded">
                         <span>${safeIngredient}</span>
+                    </label>
+                `;
+            });
+
+            platterFlavorOptions.forEach((flavor, index) => {
+                const safeFlavor = escapeHTML(flavor);
+                flavorsContainer.innerHTML += `
+                    <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-yellow-400 transition text-sm text-white">
+                        <input type="radio" name="platter-flavor" value="${safeFlavor}" ${index === 0 ? 'checked' : ''} class="w-4 h-4 accent-yellow-400">
+                        <span>${safeFlavor}</span>
                     </label>
                 `;
             });
@@ -1939,6 +1956,8 @@
         function confirmCustomizedMeal() {
             if (!pendingCustomMealItem) return;
             const checkboxes = document.querySelectorAll('#customize-meal-options input[type="checkbox"]');
+            const selectedFlavorRadio = document.querySelector('#customize-meal-flavors input[type="radio"]:checked');
+            const selectedFlavor = selectedFlavorRadio ? selectedFlavorRadio.value : '';
             const removedItems = [];
 
             checkboxes.forEach(cb => {
@@ -1947,8 +1966,16 @@
                 }
             });
 
-            const customizedTitle = removedItems.length > 0
-                ? `${pendingCustomMealItem.title} (${removedItems.join(', ')})`
+            const detailParts = [];
+            if (selectedFlavor) {
+                detailParts.push(`Flavor: ${selectedFlavor}`);
+            }
+            if (removedItems.length > 0) {
+                detailParts.push(removedItems.join(', '));
+            }
+
+            const customizedTitle = detailParts.length > 0
+                ? `${pendingCustomMealItem.title} (${detailParts.join(' | ')})`
                 : pendingCustomMealItem.title;
 
             cart.push({
@@ -2164,7 +2191,7 @@
             const q = question.toLowerCase();
 
             if (q.includes('hour') || q.includes('open') || q.includes('time') || q.includes('close')) {
-                return "We're open every day from 2pm - 12am (Visitor info lists 2pm - 12am daily; call 876-669-7330 or 876-866-8798 to confirm holiday or special hours).";
+                return "We're open every day from 4PM - 1AM (Visitor info lists 4PM - 1AM daily; call 876-669-7330 or 876-866-8798 to confirm holiday or special hours).";
             }
             if (q.includes('location') || q.includes('address') || q.includes('where') || q.includes('direction') || q.includes('map')) {
                 return "You'll find us at 195 Manor Centre, Constant Spring Road, Kingston, Jamaica. Scroll to 'Find Us' for the map and directions.";
