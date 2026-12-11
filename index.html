@@ -1013,11 +1013,17 @@
         <div class="bg-islandDark w-full max-w-md p-6 rounded-2xl border-2 border-sky-400 shadow-2xl relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
             <button onclick="closeMealCustomizeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
             <h3 id="customize-meal-title" class="text-xl font-extrabold text-sky-400 mb-1">Customize Meal</h3>
-            <p class="text-xs sm:text-sm text-islandSand/80 mb-4">Uncheck anything you don't want included in your order:</p>
-            <div id="customize-meal-options" class="grid grid-cols-2 gap-2.5 mb-5"></div>
-            <div class="mb-6 pt-3 border-t border-white/10">
-                <p class="text-xs sm:text-sm font-bold text-yellow-400 mb-2">Flavors to choose from:</p>
-                <div id="customize-meal-flavors" class="grid grid-cols-2 gap-2.5"></div>
+            <p id="customize-meal-subtitle" class="text-xs sm:text-sm text-islandSand/80 mb-4">Uncheck anything you don't want included in your order:</p>
+            <div id="customize-meal-side-section" class="mb-5 pb-3 border-b border-white/10">
+                <p class="text-xs sm:text-sm font-bold text-green-400 mb-2">Choose your side (Rice &amp; Peas, White Rice, Pasta, or Veg):</p>
+                <div id="customize-meal-sides" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+            <div id="customize-meal-ingredients-section">
+                <div id="customize-meal-options" class="grid grid-cols-2 gap-2.5 mb-5"></div>
+                <div class="mb-6 pt-3 border-t border-white/10">
+                    <p class="text-xs sm:text-sm font-bold text-yellow-400 mb-2">Flavors to choose from:</p>
+                    <div id="customize-meal-flavors" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
             </div>
             <div class="flex space-x-3">
                 <button type="button" onclick="closeMealCustomizeModal()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-black/60 border border-white/20 text-white hover:border-sky-400 transition">Cancel</button>
@@ -1143,7 +1149,9 @@
 
         const defaultPlatterIngredients = ["Lobster", "Shrimp", "Crab", "Egg", "Mussels", "Corn", "Sausage"];
         const platterFlavorOptions = ["Sweet Chilli", "Hot & Spicy", "Curry", "Garlic", "Nutty"];
+        const mealSideOptions = ["Rice and Peas", "White Rice", "Pasta", "Veg"];
         let pendingCustomMealItem = null;
+        let pendingIncludeSide = false;
         let currentFulfillment = 'delivery';
         let currentCategory = '';
         let currentSubFilter = '';
@@ -1917,33 +1925,73 @@
             return combinedText.includes('platter');
         }
 
-        function openMealCustomizeModal(item) {
+        function isSideEligibleMenuItem(item) {
+            if (!item) return false;
+            const cat = String(item.category || 'dinner').toLowerCase().trim();
+            return cat === 'dinner';
+        }
+
+        function openMealCustomizeModal(item, includePlatterExtras = true) {
             pendingCustomMealItem = item;
+            const showSide = !includePlatterExtras && isSideEligibleMenuItem(item);
+            pendingIncludeSide = showSide;
             document.getElementById('customize-meal-title').innerText = `Customize ${item.title}`;
+            const subtitleEl = document.getElementById('customize-meal-subtitle');
+            const sideSection = document.getElementById('customize-meal-side-section');
+            const sidesContainer = document.getElementById('customize-meal-sides');
+            const ingredientsSection = document.getElementById('customize-meal-ingredients-section');
             const optionsContainer = document.getElementById('customize-meal-options');
             const flavorsContainer = document.getElementById('customize-meal-flavors');
+            sidesContainer.innerHTML = '';
             optionsContainer.innerHTML = '';
             flavorsContainer.innerHTML = '';
 
-            defaultPlatterIngredients.forEach(ingredient => {
-                const safeIngredient = escapeHTML(ingredient);
-                optionsContainer.innerHTML += `
-                    <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-sky-400 transition text-sm text-white">
-                        <input type="checkbox" value="${safeIngredient}" checked class="w-4 h-4 accent-sky-400 rounded">
-                        <span>${safeIngredient}</span>
-                    </label>
-                `;
-            });
+            if (subtitleEl) {
+                subtitleEl.innerText = includePlatterExtras
+                    ? "Uncheck anything you don't want included in your order:"
+                    : "Choose your side for this order:";
+            }
 
-            platterFlavorOptions.forEach((flavor, index) => {
-                const safeFlavor = escapeHTML(flavor);
-                flavorsContainer.innerHTML += `
-                    <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-yellow-400 transition text-sm text-white">
-                        <input type="radio" name="platter-flavor" value="${safeFlavor}" ${index === 0 ? 'checked' : ''} class="w-4 h-4 accent-yellow-400">
-                        <span>${safeFlavor}</span>
-                    </label>
-                `;
-            });
+            if (sideSection) {
+                sideSection.classList.toggle('hidden', !showSide);
+            }
+
+            if (showSide) {
+                mealSideOptions.forEach((side, index) => {
+                    const safeSide = escapeHTML(side);
+                    sidesContainer.innerHTML += `
+                        <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-green-400 transition text-sm text-white">
+                            <input type="radio" name="meal-side" value="${safeSide}" ${index === 0 ? 'checked' : ''} class="w-4 h-4 accent-green-400">
+                            <span>${safeSide}</span>
+                        </label>
+                    `;
+                });
+            }
+
+            if (includePlatterExtras) {
+                ingredientsSection.classList.remove('hidden');
+                defaultPlatterIngredients.forEach(ingredient => {
+                    const safeIngredient = escapeHTML(ingredient);
+                    optionsContainer.innerHTML += `
+                        <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-sky-400 transition text-sm text-white">
+                            <input type="checkbox" value="${safeIngredient}" checked class="w-4 h-4 accent-sky-400 rounded">
+                            <span>${safeIngredient}</span>
+                        </label>
+                    `;
+                });
+
+                platterFlavorOptions.forEach((flavor, index) => {
+                    const safeFlavor = escapeHTML(flavor);
+                    flavorsContainer.innerHTML += `
+                        <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-yellow-400 transition text-sm text-white">
+                            <input type="radio" name="platter-flavor" value="${safeFlavor}" ${index === 0 ? 'checked' : ''} class="w-4 h-4 accent-yellow-400">
+                            <span>${safeFlavor}</span>
+                        </label>
+                    `;
+                });
+            } else {
+                ingredientsSection.classList.add('hidden');
+            }
 
             document.getElementById('customize-meal-modal').classList.remove('hidden');
         }
@@ -1951,10 +1999,15 @@
         function closeMealCustomizeModal() {
             document.getElementById('customize-meal-modal').classList.add('hidden');
             pendingCustomMealItem = null;
+            pendingIncludeSide = false;
         }
 
         function confirmCustomizedMeal() {
             if (!pendingCustomMealItem) return;
+            const selectedSideRadio = pendingIncludeSide
+                ? document.querySelector('#customize-meal-sides input[type="radio"]:checked')
+                : null;
+            const selectedSide = selectedSideRadio ? selectedSideRadio.value : '';
             const checkboxes = document.querySelectorAll('#customize-meal-options input[type="checkbox"]');
             const selectedFlavorRadio = document.querySelector('#customize-meal-flavors input[type="radio"]:checked');
             const selectedFlavor = selectedFlavorRadio ? selectedFlavorRadio.value : '';
@@ -1967,6 +2020,9 @@
             });
 
             const detailParts = [];
+            if (selectedSide) {
+                detailParts.push(`Side: ${selectedSide}`);
+            }
             if (selectedFlavor) {
                 detailParts.push(`Flavor: ${selectedFlavor}`);
             }
@@ -1992,7 +2048,11 @@
             const item = menuItems.find(m => m.id == id);
             if (!item) return;
             if (isCustomizablePlatter(item)) {
-                openMealCustomizeModal(item);
+                openMealCustomizeModal(item, true);
+                return;
+            }
+            if (isSideEligibleMenuItem(item)) {
+                openMealCustomizeModal(item, false);
                 return;
             }
             cart.push(item);
