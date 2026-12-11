@@ -1015,7 +1015,7 @@
             <h3 id="customize-meal-title" class="text-xl font-extrabold text-sky-400 mb-1">Customize Meal</h3>
             <p id="customize-meal-subtitle" class="text-xs sm:text-sm text-islandSand/80 mb-4">Uncheck anything you don't want included in your order:</p>
             <div id="customize-meal-side-section" class="mb-5 pb-3 border-b border-white/10">
-                <p class="text-xs sm:text-sm font-bold text-green-400 mb-2">Choose your side (Rice &amp; Peas, White Rice, Pasta, or Veg):</p>
+                <p class="text-xs sm:text-sm font-bold text-green-400 mb-2">Choose up to two sides (Rice &amp; Peas, White Rice, Pasta, or Veg):</p>
                 <div id="customize-meal-sides" class="grid grid-cols-2 gap-2.5"></div>
             </div>
             <div id="customize-meal-ingredients-section">
@@ -1931,6 +1931,14 @@
             return cat === 'dinner';
         }
 
+        function enforceTwoSideSelection(changedInput) {
+            const sideCheckboxes = Array.from(document.querySelectorAll('#customize-meal-sides input[type="checkbox"]'));
+            const checked = sideCheckboxes.filter(cb => cb.checked);
+            if (checked.length > 2) {
+                changedInput.checked = false;
+            }
+        }
+
         function openMealCustomizeModal(item, includePlatterExtras = true) {
             pendingCustomMealItem = item;
             const showSide = !includePlatterExtras && isSideEligibleMenuItem(item);
@@ -1949,7 +1957,7 @@
             if (subtitleEl) {
                 subtitleEl.innerText = includePlatterExtras
                     ? "Uncheck anything you don't want included in your order:"
-                    : "Choose your side for this order:";
+                    : "Choose up to two sides for this order:";
             }
 
             if (sideSection) {
@@ -1961,7 +1969,7 @@
                     const safeSide = escapeHTML(side);
                     sidesContainer.innerHTML += `
                         <label class="flex items-center space-x-2.5 bg-black/50 border border-white/15 rounded-xl px-3 py-2.5 cursor-pointer hover:border-green-400 transition text-sm text-white">
-                            <input type="radio" name="meal-side" value="${safeSide}" ${index === 0 ? 'checked' : ''} class="w-4 h-4 accent-green-400">
+                            <input type="checkbox" value="${safeSide}" ${index === 0 ? 'checked' : ''} onchange="enforceTwoSideSelection(this)" class="w-4 h-4 accent-green-400 rounded">
                             <span>${safeSide}</span>
                         </label>
                     `;
@@ -2004,10 +2012,9 @@
 
         function confirmCustomizedMeal() {
             if (!pendingCustomMealItem) return;
-            const selectedSideRadio = pendingIncludeSide
-                ? document.querySelector('#customize-meal-sides input[type="radio"]:checked')
-                : null;
-            const selectedSide = selectedSideRadio ? selectedSideRadio.value : '';
+            const selectedSides = pendingIncludeSide
+                ? Array.from(document.querySelectorAll('#customize-meal-sides input[type="checkbox"]:checked')).slice(0, 2).map(cb => cb.value)
+                : [];
             const checkboxes = document.querySelectorAll('#customize-meal-options input[type="checkbox"]');
             const selectedFlavorRadio = document.querySelector('#customize-meal-flavors input[type="radio"]:checked');
             const selectedFlavor = selectedFlavorRadio ? selectedFlavorRadio.value : '';
@@ -2020,8 +2027,8 @@
             });
 
             const detailParts = [];
-            if (selectedSide) {
-                detailParts.push(`Side: ${selectedSide}`);
+            if (selectedSides.length > 0) {
+                detailParts.push(`Sides: ${selectedSides.join(' & ')}`);
             }
             if (selectedFlavor) {
                 detailParts.push(`Flavor: ${selectedFlavor}`);
